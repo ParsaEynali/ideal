@@ -1,34 +1,29 @@
+{% from 'partials/media.html' import grid_item %}
 {% extends 'base.html' %}
-{% block title %}کاوش — فتوگرام{% endblock %}
+{% block title %}Explore — Fotogram{% endblock %}
 {% block page_class %}explore-page{% endblock %}
 
 {% block content %}
-<h2 class="page-title">کاوش</h2>
+<h2 class="page-title">Explore</h2>
 
 {% if posts %}
 <div class="posts-grid">
     {% for post in posts %}
-    <a href="{{ url_for('posts.post_detail', post_id=post.id) }}" class="grid-item">
-        <img src="{{ url_for('static', filename='uploads/' ~ post.image_file) }}" alt="">
-        <div class="grid-overlay">
-            <span>❤️ {{ post.likes_count }}</span>
-            <span>💬 {{ post.comments_count }}</span>
-        </div>
-    </a>
+    {{ grid_item(post) }}
     {% endfor %}
 </div>
 
 {% if has_next %}
 <div class="load-more">
-    <a class="btn btn-ghost" href="{{ url_for('main.explore', page=page + 1) }}">پست‌های بیشتر</a>
+    <a class="btn btn-ghost" href="{{ url_for('main.explore', page=page + 1) }}">More posts</a>
 </div>
 {% endif %}
 {% else %}
 <div class="empty-state card">
     <div class="empty-icon">🌍</div>
-    <h3>هنوز پستی منتشر نشده</h3>
-    <p>اولین نفری باشید که عکس منتشر می‌کند!</p>
-    <a href="{{ url_for('posts.new_post') }}" class="btn btn-primary">پست جدید</a>
+    <h3>No posts yet</h3>
+    <p>Be the first one to share a photo!</p>
+    <a href="{{ url_for('posts.new_post') }}" class="btn btn-primary">New post</a>
 </div>
 {% endif %}
 {% endblock %}

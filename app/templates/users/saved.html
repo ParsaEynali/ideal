@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Saved — Fotogram{% endblock %}
+{% block page_class %}saved-page{% endblock %}
+{% from 'partials/media.html' import grid_item %}
+
+{% block content %}
+<h2 class="page-title">Saved</h2>
+
+{% if posts %}
+<div class="posts-grid">
+    {% for post in posts %}
+    {{ grid_item(post) }}
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card">
+    <div class="empty-icon">🔖</div>
+    <h3>Nothing saved yet</h3>
+    <p>Tap the bookmark icon on a post to save it here.</p>
+    <a href="{{ url_for('main.explore') }}" class="btn btn-primary">Explore posts</a>
+</div>
+{% endif %}
+{% endblock %}

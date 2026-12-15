@@ -5,7 +5,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import or_
 
 from app import db
-from app.models import Post, User
+from app.models import Bookmark, Post, User
 from app.utils import delete_image, save_image
 
 users_bp = Blueprint('users', __name__)
@@ -15,7 +15,9 @@ users_bp = Blueprint('users', __name__)
 def profile(username):
     user = User.query.filter_by(username=username.lower()).first_or_404()
     posts = user.posts.order_by(Post.created_at.desc()).all()
-    return render_template('users/profile.html', user=user, posts=posts)
+    active_story = user.active_stories().first()
+    return render_template('users/profile.html', user=user, posts=posts,
+                           active_story=active_story)
 
 
 @users_bp.route('/settings', methods=['GET', 'POST'])
@@ -35,10 +37,10 @@ def edit_profile():
                 delete_image(current_user.avatar_file)
                 current_user.avatar_file = filename
             else:
-                flash('تصویر پروفایل معتبر نیست؛ از تصویر پیش‌فرض استفاده می‌شود.', 'error')
+                flash('Profile picture is not valid; the default one will be used.', 'error')
 
         db.session.commit()
-        flash('پروفایل به‌روزرسانی شد. ✅', 'success')
+        flash('Profile updated. ✅', 'success')
         return redirect(url_for('users.profile', username=current_user.username))
 
     return render_template('users/edit_profile.html')
@@ -68,11 +70,21 @@ def follow(username):
 def followers(username):
     user = User.query.filter_by(username=username.lower()).first_or_404()
     return render_template('users/user_list.html', user=user,
-                           users=user.followers.all(), title='دنبال‌کننده‌ها')
+                           users=user.followers.all(), title='Followers')
 
 
 @users_bp.route('/<username>/following')
 def following(username):
     user = User.query.filter_by(username=username.lower()).first_or_404()
     return render_template('users/user_list.html', user=user,
-                           users=user.followed.all(), title='دنبال‌شده‌ها')
+                           users=user.followed.all(), title='Following')
+
+
+@users_bp.route('/saved')
+@login_required
+def saved():
+    posts = (Post.query.join(Bookmark, Bookmark.post_id == Post.id)
+             .filter(Bookmark.user_id == current_user.id)
+             .order_by(Post.created_at.desc())
+             .all())
+    return render_template('users/saved.html', posts=posts)

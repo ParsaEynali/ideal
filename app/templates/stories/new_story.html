@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}New story — Fotogram{% endblock %}
+{% block page_class %}new-story-page{% endblock %}
+
+{% block content %}
+<div class="narrow-card card">
+    <h2 class="page-title">Add to your story</h2>
+
+    <form method="post" enctype="multipart/form-data" class="post-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-placeholder" id="uploadPlaceholder">
+                <div class="empty-icon">✨</div>
+                <p>Choose a photo for your story</p>
+                <span class="muted">PNG, JPG, GIF or WEBP — up to 8 MB · disappears after 24 hours</span>
+            </div>
+            <img id="imagePreview" class="image-preview hidden" src="" alt="">
+        </div>
+        <input type="file" name="image" id="imageInput" accept="image/*" required>
+
+        <textarea name="caption" rows="2" maxlength="200"
+                  placeholder="Add a caption (optional)…"></textarea>
+
+        <button type="submit" class="btn btn-primary btn-block">Share to story</button>
+    </form>
+</div>
+{% endblock %}

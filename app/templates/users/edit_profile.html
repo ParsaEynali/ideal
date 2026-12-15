@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
-{% block title %}ویرایش پروفایل — فتوگرام{% endblock %}
+{% block title %}Edit profile — Fotogram{% endblock %}
 {% block page_class %}edit-profile-page{% endblock %}
 
 {% block content %}
 <div class="narrow-card card">
-    <h2 class="page-title">ویرایش پروفایل</h2>
+    <h2 class="page-title">Edit profile</h2>
 
     <form method="post" enctype="multipart/form-data" class="post-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -12,19 +12,19 @@
         <div class="avatar-edit">
             <img class="avatar avatar-xl" src="{{ url_for('static', filename='uploads/' ~ current_user.avatar_file) }}" alt="">
             <label class="btn btn-ghost btn-sm">
-                تغییر عکس پروفایل
+                Change profile picture
                 <input type="file" name="avatar" accept="image/*" hidden>
             </label>
         </div>
 
-        <label class="field-label">نام کامل</label>
+        <label class="field-label">Full name</label>
         <input type="text" name="full_name" value="{{ current_user.full_name }}" maxlength="60"
-               placeholder="نام و نام خانوادگی">
+               placeholder="Your full name">
 
-        <label class="field-label">بیوگرافی</label>
-        <textarea name="bio" rows="3" maxlength="200" placeholder="چند کلمه درباره خودتان…">{{ current_user.bio }}</textarea>
+        <label class="field-label">Bio</label>
+        <textarea name="bio" rows="3" maxlength="200" placeholder="A few words about yourself…">{{ current_user.bio }}</textarea>
 
-        <button type="submit" class="btn btn-primary btn-block">ذخیره تغییرات</button>
+        <button type="submit" class="btn btn-primary btn-block">Save changes</button>
     </form>
 </div>
 {% endblock %}

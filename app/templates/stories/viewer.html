@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}{{ story_user.username }}'s story — Fotogram{% endblock %}
+{% block page_class %}story-viewer-page{% endblock %}
+
+{% block content %}
+<div class="story-viewer" id="storyViewer">
+    <header class="story-viewer-top">
+        <a href="{{ url_for('users.profile', username=story_user.username) }}" class="user-row">
+            <img class="avatar avatar-sm" src="{{ url_for('static', filename='uploads/' ~ story_user.avatar_file) }}" alt="">
+            <div class="user-row-text">
+                <strong>{{ story_user.username }}</strong>
+                <span class="muted story-time" id="storyTime"></span>
+            </div>
+        </a>
+        <div class="story-viewer-actions">
+            {% if current_user == story_user %}
+            <form action="{{ url_for('stories.delete_story', story_id=stories[0].id) }}" method="post"
+                  class="inline-form" id="storyDeleteForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="story-delete" title="Delete story">🗑</button>
+            </form>
+            {% endif %}
+            <a href="{{ url_for('main.index') }}" class="story-close" title="Close">✕</a>
+        </div>
+    </header>
+
+    <div class="story-progress-track" id="storyProgress">
+        {% for story in stories %}
+        <div class="story-progress-seg" data-seg-index="{{ loop.index0 }}"></div>
+        {% endfor %}
+    </div>
+
+    <div class="story-stage">
+        <button class="story-nav story-prev" id="storyPrev" aria-label="Previous">‹</button>
+
+        <div class="story-frame" id="storyFrame">
+            {% for story in stories %}
+            <div class="story-slide {% if loop.first %}active{% endif %}"
+                 data-story-id="{{ story.id }}"
+                 data-timeago="{{ story.created_at | timeago }}"
+                 {% if current_user == story_user %}data-own="true" data-views="{{ story.views_count }}"{% endif %}>
+                <img class="story-image" src="{{ url_for('static', filename='uploads/' ~ story.image_file) }}" alt="">
+                {% if story.caption %}<p class="story-caption">{{ story.caption }}</p>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <button class="story-nav story-next" id="storyNext" aria-label="Next">›</button>
+    </div>
+
+    <footer class="story-viewer-bottom">
+        <span class="story-views" id="storyViews"></span>
+    </footer>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% macro media_tag(post, class='') -%}
+{%- if post.media_type == 'video' -%}
+<video class="{{ class }}" src="{{ url_for('static', filename='uploads/' ~ post.image_file) }}" {% if class == 'post-image' or class == 'detail-image' %}controls{% endif %} muted preload="metadata" playsinline></video>
+{%- else -%}
+<img class="{{ class }}" src="{{ url_for('static', filename='uploads/' ~ post.image_file) }}" alt="">
+{%- endif -%}
+{%- endmacro %}
+
+{% macro grid_item(post) -%}
+<a href="{{ url_for('posts.post_detail', post_id=post.id) }}" class="grid-item">
+    {{ media_tag(post, 'grid-media') }}
+    {% if post.media_type == 'video' %}<span class="grid-video-badge">▶</span>{% endif %}
+    <div class="grid-overlay">
+        <span>❤️ {{ post.likes_count }}</span>
+        <span>💬 {{ post.comments_count }}</span>
+    </div>
+</a>
+{%- endmacro %}

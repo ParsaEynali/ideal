@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Messages — Fotogram{% endblock %}
+{% block page_class %}messages-page{% endblock %}
+
+{% block content %}
+<div class="narrow-card card">
+    <h2 class="page-title">Messages</h2>
+
+    {% if conversations %}
+    <div class="conversation-list">
+        {% for convo in conversations %}
+        <a href="{{ url_for('messages.thread', username=convo.user.username) }}"
+           class="user-row conversation {% if convo.unread %}unread{% endif %}">
+            <img class="avatar avatar-lg" src="{{ url_for('static', filename='uploads/' ~ convo.user.avatar_file) }}" alt="">
+            <div class="user-row-text">
+                <strong>{{ convo.user.username }}</strong>
+                <span class="muted convo-preview">
+                    {{ 'You: ' if convo.last.sender_id == current_user.id else '' }}{{ convo.last.body[:60] }} · {{ convo.last.created_at | timeago }}
+                </span>
+            </div>
+            {% if convo.unread %}<span class="unread-badge">{{ convo.unread }}</span>{% endif %}
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">✉️</div>
+        <h3>No messages yet</h3>
+        <p>Open someone's profile and say hi 👋</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

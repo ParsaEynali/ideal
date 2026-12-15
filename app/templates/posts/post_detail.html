@@ -1,11 +1,12 @@
+{% from 'partials/media.html' import media_tag %}
 {% extends 'base.html' %}
-{% block title %}پست {{ post.author.username }} — فتوگرام{% endblock %}
+{% block title %}Post by {{ post.author.username }} — Fotogram{% endblock %}
 {% block page_class %}post-detail-page{% endblock %}
 
 {% block content %}
 <div class="detail-layout card">
     <div class="detail-image-wrap">
-        <img class="detail-image" src="{{ url_for('static', filename='uploads/' ~ post.image_file) }}" alt="">
+        {{ media_tag(post, 'detail-image') }}
     </div>
 
     <div class="detail-side">
@@ -19,9 +20,9 @@
             </a>
             {% if current_user.is_authenticated and post.author == current_user %}
             <form action="{{ url_for('posts.delete_post', post_id=post.id) }}" method="post"
-                  class="inline-form confirm-delete" data-message="آیا از حذف این پست مطمئن هستید؟">
+                  class="inline-form confirm-delete" data-message="Are you sure you want to delete this post?">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="post-more" title="حذف پست">🗑</button>
+                <button type="submit" class="post-more" title="Delete post">🗑</button>
             </form>
             {% endif %}
         </header>
@@ -30,7 +31,7 @@
             {% if post.caption %}
             <p class="post-caption">
                 <a href="{{ url_for('users.profile', username=post.author.username) }}" class="caption-user">{{ post.author.username }}</a>
-                {{ post.caption }}
+                {{ post.caption | hashtags }}
             </p>
             {% endif %}
 
@@ -47,14 +48,14 @@
                     </div>
                     {% if current_user.is_authenticated and (comment.author == current_user or post.author == current_user) %}
                     <form action="{{ url_for('posts.delete_comment', comment_id=comment.id) }}" method="post"
-                          class="inline-form confirm-delete" data-message="کامنت حذف شود؟">
+                          class="inline-form confirm-delete" data-message="Delete this comment?">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="comment-delete" title="حذف">✕</button>
+                        <button type="submit" class="comment-delete" title="Delete">✕</button>
                     </form>
                     {% endif %}
                 </div>
                 {% else %}
-                <p class="muted no-comments">هنوز کامنتی نیست؛ اولین نفر باشید!</p>
+                <p class="muted no-comments">No comments yet; be the first one!</p>
                 {% endfor %}
             </div>
         </div>
@@ -67,17 +68,23 @@
                     <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.6C.3 8 2 4.5 5.4 4.1c2-.3 4 .7 5.1 2.4h1c1.1-1.7 3.1-2.7 5.1-2.4C20 4.5 21.7 8 20 11.4 17.5 16.1 12 21 12 21z"/></svg>
                     <span class="likes-count">{{ post.likes_count }}</span>
                 </button>
-                <span class="muted">💬 {{ post.comments_count }} کامنت</span>
+                <span class="muted">💬 {{ post.comments_count }} comments</span>
+                <button class="save-btn {% if post.is_saved_by(current_user) %}saved{% endif %}"
+                        data-post-id="{{ post.id }}"
+                        {% if not current_user.is_authenticated %}data-guest="true"{% endif %}
+                        title="Save">
+                    <svg class="bookmark-icon" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.2L5 21V4a1 1 0 0 1 1-1z"/></svg>
+                </button>
             </div>
 
             {% if current_user.is_authenticated %}
             <form method="post" action="{{ url_for('posts.comment_post', post_id=post.id) }}" class="comment-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <input type="text" name="content" placeholder="کامنت خود را بنویسید…" maxlength="300" required>
-                <button type="submit" class="btn-link">ارسال</button>
+                <input type="text" name="content" placeholder="Add a comment…" maxlength="300" required>
+                <button type="submit" class="btn-link">Post</button>
             </form>
             {% else %}
-            <p class="muted">برای لایک و کامنت <a href="{{ url_for('auth.login') }}">وارد شوید</a>.</p>
+            <p class="muted"><a href="{{ url_for('auth.login') }}">Log in</a> to like and comment.</p>
             {% endif %}
         </div>
     </div>

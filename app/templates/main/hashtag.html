@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}#{{ tag }} — Fotogram{% endblock %}
+{% block page_class %}hashtag-page{% endblock %}
+{% from 'partials/media.html' import grid_item %}
+
+{% block content %}
+<div class="hashtag-header">
+    <div class="hashtag-icon">#</div>
+    <div>
+        <h2 class="page-title">#{{ tag }}</h2>
+        <p class="muted">{{ post_count }} post{{ '' if post_count == 1 else 's' }}</p>
+    </div>
+</div>
+
+{% if related %}
+<div class="hashtag-chips">
+    {% for name, count in related %}
+    <a href="{{ url_for('main.hashtag', tag=name) }}" class="hashtag-chip">#{{ name }} <span class="muted">{{ count }}</span></a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if posts %}
+<div class="posts-grid">
+    {% for post in posts %}
+    {{ grid_item(post) }}
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card">
+    <div class="empty-icon">🏷</div>
+    <h3>No posts with #{{ tag }} yet</h3>
+    <p>Add #{{ tag }} to a caption to see it here.</p>
+</div>
+{% endif %}
+{% endblock %}

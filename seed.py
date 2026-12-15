@@ -1,11 +1,11 @@
-"""داده‌های نمونه: python seed.py
-چند کاربر نمونه با عکس‌های گرادیانی SVG، فالو، لایک و کامنت می‌سازد."""
+"""Sample data: python seed.py
+Creates a few sample users with gradient SVG photos, follows, likes and comments."""
 import random
 
 from werkzeug.security import generate_password_hash
 
 from app import create_app, db
-from app.models import Comment, Like, Post, User
+from app.models import Comment, Like, Message, Post, Story, User
 
 PALETTES = [
     ((240, 148, 51), (188, 24, 136)),
@@ -17,30 +17,37 @@ PALETTES = [
 ]
 
 USERS = [
-    ('sara', 'سارا محمدی', 'عکاس طبیعت 🌿 | تهران', 6),
-    ('ali_dev', 'علی رضایی', 'برنامه‌نویس فول‌استک 💻', 5),
-    ('maryam', 'مریم احمدی', 'طراح تجربه کاربری ✏️', 4),
-    ('reza_photo', 'رضا کریمی', 'عکاس خیابانی 📷', 7),
-    ('negar', 'نگار سلطانی', 'عاشق سفر و قهوه ☕', 5),
+    ('sara', 'Sara Mohammadi', 'Nature photographer 🌿 | Tehran', 6),
+    ('ali_dev', 'Ali Rezaei', 'Full-stack developer 💻', 5),
+    ('maryam', 'Maryam Ahmadi', 'UX designer ✏️', 4),
+    ('reza_photo', 'Reza Karimi', 'Street photographer 📷', 7),
+    ('negar', 'Negar Soltani', 'Travel and coffee lover ☕', 5),
 ]
 
 CAPTIONS = [
-    'غروب امروز فوق‌العاده بود! 🌅',
-    'یه روز خوب در کنار دوستان ❤️',
-    'از این قاب خیلی خوشم اومد 📷',
-    'دنیا از بالای کوه چه زیبا دیده می‌شه 🏔',
-    'قهوه صبحگاهی + بارون ☕🌧',
-    'خیابون‌های خیس بعد از بارون 🌃',
-    'کد زدن با این منظره دیگه لذت داره 💻',
-    'سفر بعدی کجا باشه؟ ✈️',
+    "Today's sunset was incredible! 🌅 #sunset #goldenhour",
+    'A good day with friends ❤️ #friends #goodvibes',
+    'I really love this shot 📷 #photography',
+    'The view from the top of the mountain is stunning 🏔 #nature #hiking',
+    'Morning coffee + rain ☕🌧 #coffee #rainyday',
+    'Rain-washed streets at night 🌃 #nightlife #citylights',
+    'Coding with this view never gets old 💻 #coding #devlife',
+    'Where should the next trip be? ✈️ #travel #wanderlust',
 ]
 
 COMMENTS = [
-    'چه عکس قشنگی! 😍',
-    'عالی بود، دمت گرم 👏',
-    'کادرش خیلی خوبه!',
-    'من هم عاشق اینجور فضاها هستم ✨',
-    'واو! 🤩',
+    'What a beautiful photo! 😍',
+    'Awesome, well done 👏',
+    'Great framing!',
+    'I love vibes like this too ✨',
+    'Wow! 🤩',
+]
+
+STORY_CAPTIONS = [
+    'Behind the scenes today 🎬',
+    'Mood of the day ✨',
+    'Can\'t get enough of this place 🌅',
+    'Quick snapshot 📸',
 ]
 
 
@@ -66,7 +73,7 @@ def main():
     app = create_app()
     with app.app_context():
         if User.query.first():
-            print('داده‌های نمونه قبلاً ساخته شده‌اند.')
+            print('Sample data already exists.')
             return
 
         users = []
@@ -77,7 +84,7 @@ def main():
             user.avatar_file = 'default_avatar.svg'
             db.session.add(user)
             users.append(user)
-            print(f'کاربر ساخته شد: {username} / رمز: 123456')
+            print(f'Created user: {username} / password: 123456')
 
         db.session.commit()
 
@@ -111,8 +118,25 @@ def main():
                     db.session.add(Comment(content=random.choice(COMMENTS),
                                            user_id=user.id, post_id=post.id))
 
+        n_stories = 0
+        for user in users:
+            if random.random() < 0.8:
+                palette = random.choice(PALETTES)
+                for j in range(random.randint(1, 2)):
+                    filename = f'story_{user.username}_{j}.svg'
+                    make_gradient_svg(os.path.join(upload, filename), palette)
+                    db.session.add(Story(image_file=filename,
+                                         caption=random.choice(STORY_CAPTIONS),
+                                         author=user))
+                    n_stories += 1
+        dm_pairs = [(users[1], users[0], 'Hey! Loved your last post 🔥'),
+                    (users[0], users[1], 'Thanks!! More coming this weekend 😄'),
+                    (users[3], users[0], 'Coffee sometime this week? ☕')]
+        for sender, recipient, body in dm_pairs:
+            db.session.add(Message(sender_id=sender.id, recipient_id=recipient.id, body=body))
         db.session.commit()
-        print('✅ داده‌های نمونه با موفقیت ساخته شد! (python run.py و بعد ورود با sara / 123456)')
+        print(f'✅ Sample data created successfully! ({n_stories} stories) '
+              '(run python run.py, then log in with sara / 123456)')
 
 
 if __name__ == '__main__':

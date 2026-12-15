@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
-{% block title %}پست جدید — فتوگرام{% endblock %}
+{% block title %}New post — Fotogram{% endblock %}
 {% block page_class %}new-post-page{% endblock %}
 
 {% block content %}
 <div class="narrow-card card">
-    <h2 class="page-title">پست جدید</h2>
+    <h2 class="page-title">New post</h2>
 
     <form method="post" enctype="multipart/form-data" class="post-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -12,17 +12,17 @@
         <div class="upload-area" id="uploadArea">
             <div class="upload-placeholder" id="uploadPlaceholder">
                 <div class="empty-icon">🖼</div>
-                <p>عکس خود را انتخاب کنید</p>
-                <span class="muted">PNG، JPG، GIF یا WEBP — حداکثر ۸ مگابایت</span>
+                <p>Choose a photo or video</p>
+                <span class="muted">PNG, JPG, GIF, WEBP, MP4, WEBM or MOV — up to 64 MB</span>
             </div>
             <img id="imagePreview" class="image-preview hidden" src="" alt="">
         </div>
-        <input type="file" name="image" id="imageInput" accept="image/*" required>
+        <input type="file" name="image" id="imageInput" accept="image/*,video/*" required>
 
         <textarea name="caption" rows="3" maxlength="500"
-                  placeholder="یک کپشن بنویسید…"></textarea>
+                  placeholder="Write a caption…"></textarea>
 
-        <button type="submit" class="btn btn-primary btn-block">انتشار پست</button>
+        <button type="submit" class="btn btn-primary btn-block">Publish post</button>
     </form>
 </div>
 {% endblock %}

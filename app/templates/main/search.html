@@ -1,18 +1,33 @@
 {% extends 'base.html' %}
-{% block title %}جستجو{% if query %}: {{ query }}{% endif %} — فتوگرام{% endblock %}
+{% block title %}Search{% if query %}: {{ query }}{% endif %} — Fotogram{% endblock %}
 {% block page_class %}search-page{% endblock %}
+{% from 'partials/media.html' import grid_item %}
 
 {% block content %}
-<h2 class="page-title">{% if query %}نتایج برای «{{ query }}»{% else %}جستجوی کاربران{% endif %}</h2>
+<h2 class="page-title">{% if query %}Results for “{{ query }}”{% else %}Search{% endif %}</h2>
+
+<form class="search-big-form" action="{{ url_for('main.search') }}" method="get">
+    <input type="search" name="q" placeholder="Search users, hashtags or captions…" value="{{ request.args.get('q', '') }}" autocomplete="off">
+</form>
+
+{% if hashtags %}
+<h3 class="section-title">Hashtags</h3>
+<div class="hashtag-chips">
+    {% for tag, count in hashtags %}
+    <a href="{{ url_for('main.hashtag', tag=tag) }}" class="hashtag-chip">#{{ tag }} <span class="muted">{{ count }}</span></a>
+    {% endfor %}
+</div>
+{% endif %}
 
 {% if users %}
+<h3 class="section-title">Users</h3>
 <div class="user-list card">
     {% for person in users %}
     <a href="{{ url_for('users.profile', username=person.username) }}" class="user-row">
         <img class="avatar avatar-lg" src="{{ url_for('static', filename='uploads/' ~ person.avatar_file) }}" alt="">
         <div class="user-row-text">
             <strong>{{ person.username }}</strong>
-            <span class="muted">{{ person.full_name }} · {{ person.posts_count }} پست · {{ person.followers_count }} دنبال‌کننده</span>
+            <span class="muted">{{ person.full_name }} · {{ person.posts_count }} posts · {{ person.followers_count }} followers</span>
         </div>
     </a>
     {% endfor %}
@@ -20,14 +35,25 @@
 {% elif query %}
 <div class="empty-state card">
     <div class="empty-icon">🔎</div>
-    <h3>کاربری پیدا نشد</h3>
-    <p>نام کاربری دیگری را امتحان کنید.</p>
+    <h3>No users found</h3>
+    <p>Try a different username.</p>
 </div>
-{% else %}
+{% endif %}
+
+{% if posts %}
+<h3 class="section-title">Posts</h3>
+<div class="posts-grid">
+    {% for post in posts %}
+    {{ grid_item(post) }}
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if not query and not hashtags %}
 <div class="empty-state card">
     <div class="empty-icon">🔍</div>
-    <h3>چه کسی را دنبال کنیم؟</h3>
-    <p>از نوار بالای صفحه نام کاربر مورد نظرتان را جستجو کنید.</p>
+    <h3>Who should you follow?</h3>
+    <p>Search for users, #hashtags or caption text.</p>
 </div>
 {% endif %}
 {% endblock %}
