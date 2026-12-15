@@ -53,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await response.json();
 
                 btn.dataset.following = data.following ? 'true' : 'false';
-                btn.textContent = data.following ? 'دنبال‌شده ✓' : 'دنبال کردن';
+                btn.textContent = data.following ? 'Following ✓' : 'Follow';
                 btn.classList.toggle('btn-primary', !data.following);
                 btn.classList.toggle('btn-ghost', data.following);
             } catch (err) {
@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ---------- Confirmation dialogs ---------- */
     document.querySelectorAll('.confirm-delete').forEach((form) => {
         form.addEventListener('submit', (e) => {
-            if (!confirm(form.dataset.message || 'آیا مطمئن هستید؟')) {
+            if (!confirm(form.dataset.message || 'Are you sure?')) {
                 e.preventDefault();
             }
         });

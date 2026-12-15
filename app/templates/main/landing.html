@@ -1,18 +1,18 @@
 {% extends 'base.html' %}
-{% block title %}فتوگرام — دنیای عکس‌هایت را به اشتراک بگذار{% endblock %}
+{% block title %}Fotogram — Share your world in photos{% endblock %}
 {% block page_class %}landing-page{% endblock %}
 
 {% block content %}
 <section class="hero">
     <div class="hero-content">
-        <h1 class="hero-title">دنیای عکس‌هایت را<br><span class="gradient-text">به اشتراک بگذار</span></h1>
+        <h1 class="hero-title">Share your world<br><span class="gradient-text">in photos</span></h1>
         <p class="hero-subtitle">
-            فتوگرام، شبکه اجتماعی عکس است؛ لحظه‌های زیبایت را منتشر کن، دنبال‌کننده جمع کن
-            و با دوستانت در ارتباط باش.
+            Fotogram is a photo-sharing social network. Publish your favorite moments,
+            grow your followers and stay in touch with your friends.
         </p>
         <div class="hero-actions">
-            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">شروع رایگان</a>
-            <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-lg">ورود</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Start for free</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-lg">Log in</a>
         </div>
     </div>
 
@@ -35,27 +35,27 @@
 <section class="features">
     <div class="feature-card">
         <div class="feature-icon">📸</div>
-        <h3>انتشار عکس</h3>
-        <p>عکس‌هایت را با کپشن منتشر کن؛ ما آن‌ها را برایتان زیبا نمایش می‌دهیم.</p>
+        <h3>Share photos</h3>
+        <p>Publish your photos with a caption; we display them beautifully.</p>
     </div>
     <div class="feature-card">
         <div class="feature-icon">❤️</div>
-        <h3>لایک و کامنت</h3>
-        <p>لایک کن، نظر بده و ببین دیگران به لحظه‌هایت چه واکنشی دارند.</p>
+        <h3>Likes and comments</h3>
+        <p>Like, comment and see how people react to your moments.</p>
     </div>
     <div class="feature-card">
         <div class="feature-icon">🧑‍🤝‍🧑</div>
-        <h3>فالو و فید اختصاصی</h3>
-        <p>دوستانت را دنبال کن و فید شخصی خودت را داشته باش.</p>
+        <h3>Follow and personal feed</h3>
+        <p>Follow your friends and get a feed that is all yours.</p>
     </div>
     <div class="feature-card">
         <div class="feature-icon">🔍</div>
-        <h3>جستجو و کاوش</h3>
-        <p>کاربران را پیدا کن و در صفحه کاوش، عکس‌های تازه را ببین.</p>
+        <h3>Search and explore</h3>
+        <p>Find users and discover fresh photos on the explore page.</p>
     </div>
 </section>
 
 <footer class="landing-footer">
-    ساخته‌شده با Flask و SQLAlchemy 💙
+    Built with Flask and SQLAlchemy 💙
 </footer>
 {% endblock %}

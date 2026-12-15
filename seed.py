@@ -1,5 +1,5 @@
-"""داده‌های نمونه: python seed.py
-چند کاربر نمونه با عکس‌های گرادیانی SVG، فالو، لایک و کامنت می‌سازد."""
+"""Sample data: python seed.py
+Creates a few sample users with gradient SVG photos, follows, likes and comments."""
 import random
 
 from werkzeug.security import generate_password_hash
@@ -17,30 +17,30 @@ PALETTES = [
 ]
 
 USERS = [
-    ('sara', 'سارا محمدی', 'عکاس طبیعت 🌿 | تهران', 6),
-    ('ali_dev', 'علی رضایی', 'برنامه‌نویس فول‌استک 💻', 5),
-    ('maryam', 'مریم احمدی', 'طراح تجربه کاربری ✏️', 4),
-    ('reza_photo', 'رضا کریمی', 'عکاس خیابانی 📷', 7),
-    ('negar', 'نگار سلطانی', 'عاشق سفر و قهوه ☕', 5),
+    ('sara', 'Sara Mohammadi', 'Nature photographer 🌿 | Tehran', 6),
+    ('ali_dev', 'Ali Rezaei', 'Full-stack developer 💻', 5),
+    ('maryam', 'Maryam Ahmadi', 'UX designer ✏️', 4),
+    ('reza_photo', 'Reza Karimi', 'Street photographer 📷', 7),
+    ('negar', 'Negar Soltani', 'Travel and coffee lover ☕', 5),
 ]
 
 CAPTIONS = [
-    'غروب امروز فوق‌العاده بود! 🌅',
-    'یه روز خوب در کنار دوستان ❤️',
-    'از این قاب خیلی خوشم اومد 📷',
-    'دنیا از بالای کوه چه زیبا دیده می‌شه 🏔',
-    'قهوه صبحگاهی + بارون ☕🌧',
-    'خیابون‌های خیس بعد از بارون 🌃',
-    'کد زدن با این منظره دیگه لذت داره 💻',
-    'سفر بعدی کجا باشه؟ ✈️',
+    "Today's sunset was incredible! 🌅",
+    'A good day with friends ❤️',
+    'I really love this shot 📷',
+    'The view from the top of the mountain is stunning 🏔',
+    'Morning coffee + rain ☕🌧',
+    'Rain-washed streets at night 🌃',
+    'Coding with this view never gets old 💻',
+    'Where should the next trip be? ✈️',
 ]
 
 COMMENTS = [
-    'چه عکس قشنگی! 😍',
-    'عالی بود، دمت گرم 👏',
-    'کادرش خیلی خوبه!',
-    'من هم عاشق اینجور فضاها هستم ✨',
-    'واو! 🤩',
+    'What a beautiful photo! 😍',
+    'Awesome, well done 👏',
+    'Great framing!',
+    'I love vibes like this too ✨',
+    'Wow! 🤩',
 ]
 
 
@@ -66,7 +66,7 @@ def main():
     app = create_app()
     with app.app_context():
         if User.query.first():
-            print('داده‌های نمونه قبلاً ساخته شده‌اند.')
+            print('Sample data already exists.')
             return
 
         users = []
@@ -77,7 +77,7 @@ def main():
             user.avatar_file = 'default_avatar.svg'
             db.session.add(user)
             users.append(user)
-            print(f'کاربر ساخته شد: {username} / رمز: 123456')
+            print(f'Created user: {username} / password: 123456')
 
         db.session.commit()
 
@@ -112,7 +112,7 @@ def main():
                                            user_id=user.id, post_id=post.id))
 
         db.session.commit()
-        print('✅ داده‌های نمونه با موفقیت ساخته شد! (python run.py و بعد ورود با sara / 123456)')
+        print('✅ Sample data created successfully! (run python run.py, then log in with sara / 123456)')
 
 
 if __name__ == '__main__':

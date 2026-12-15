@@ -11,15 +11,15 @@
 
             {% if has_next %}
             <div class="load-more">
-                <a class="btn btn-ghost" href="{{ url_for('main.index', page=page + 1) }}">پست‌های بیشتر</a>
+                <a class="btn btn-ghost" href="{{ url_for('main.index', page=page + 1) }}">More posts</a>
             </div>
             {% endif %}
         {% else %}
             <div class="empty-state card">
                 <div class="empty-icon">📷</div>
-                <h3>هنوز چیزی برای نمایش نیست</h3>
-                <p>شما هیچ‌کس را دنبال نمی‌کنید یا کسی که دنبال می‌کنید پستی منتشر نکرده است.</p>
-                <a href="{{ url_for('main.explore') }}" class="btn btn-primary">کاوش در پست‌ها</a>
+                <h3>Nothing to show yet</h3>
+                <p>You are not following anyone, or the people you follow haven't posted yet.</p>
+                <a href="{{ url_for('main.explore') }}" class="btn btn-primary">Explore posts</a>
             </div>
         {% endif %}
     </div>
@@ -37,20 +37,20 @@
 
         {% if suggestions %}
         <div class="card sidebar-card">
-            <div class="sidebar-title">پیشنهاد برای شما</div>
+            <div class="sidebar-title">Suggestions for you</div>
             {% for person in suggestions %}
             <a href="{{ url_for('users.profile', username=person.username) }}" class="user-row">
                 <img class="avatar avatar-md" src="{{ url_for('static', filename='uploads/' ~ person.avatar_file) }}" alt="">
                 <div class="user-row-text">
                     <strong>{{ person.username }}</strong>
-                    <span class="muted">{{ person.followers_count }} دنبال‌کننده</span>
+                    <span class="muted">{{ person.followers_count }} followers</span>
                 </div>
             </a>
             {% endfor %}
         </div>
         {% endif %}
 
-        <div class="sidebar-footer muted">فتوگرام — ساخته‌شده با Flask</div>
+        <div class="sidebar-footer muted">Fotogram — built with Flask</div>
     </aside>
 </div>
 {% endblock %}

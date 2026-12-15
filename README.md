@@ -1,31 +1,31 @@
-# فتوگرام 📸
+# Fotogram 📸
 
-یک شبکه‌اجتماعی عکس شبیه اینستاگرام، ساخته‌شده با **Flask** و **SQLAlchemy** — با طراحی مدرن، فارسی و راست‌به‌چپ.
+An Instagram-style photo-sharing social network built with **Flask** and **SQLAlchemy** — with a modern, clean design.
 
-## ✨ امکانات
+## ✨ Features
 
-- 🔐 ثبت‌نام و ورود با هش امن رمز عبور (Werkzeug) + محافظت CSRF
-- 📸 انتشار پست عکسی با کپشن (اعتبارسنجی فایل، پشتیبانی از درگ‌اند‌دراپ)
-- ❤️ لایک با AJAX (بدون رفرش صفحه)
-- 💬 کامنت‌گذاری و حذف کامنت
-- 🧑‍🤝‍🧑 فالو / آنفالو و فید اختصاصی از کاربران دنبال‌شده
-- 🌍 صفحه کاوش + جستجوی کاربران
-- 👤 پروفایل با آواتار، بیوگرافی و آمار (پست‌ها / دنبال‌کننده / دنبال‌شده)
-- 📱 طراحی کاملاً ریسپانسیو (موبایل و دسکتاپ)
+- 🔐 Sign-up and login with secure password hashing (Werkzeug) + CSRF protection
+- 📸 Publish photo posts with captions (file validation, drag-and-drop upload support)
+- ❤️ AJAX likes (no page reload)
+- 💬 Commenting and comment deletion
+- 🧑‍🤝‍🧑 Follow / unfollow and a personal feed from the people you follow
+- 🌍 Explore page + user search
+- 👤 Profiles with avatar, bio and stats (posts / followers / following)
+- 📱 Fully responsive design (mobile and desktop)
 
-## 🚀 اجرا
+## 🚀 Getting started
 
 ```bash
 pip install -r requirements.txt
-python seed.py      # (اختیاری) ساخت کاربران و پست‌های نمونه
+python seed.py      # (optional) create sample users and posts
 python run.py
 ```
 
-سپس در مرورگر باز کنید: `http://127.0.0.1:5000`
+Then open in your browser: `http://127.0.0.1:5000`
 
-### حساب‌های نمونه (بعد از اجرای seed)
+### Sample accounts (after running the seed script)
 
-| نام کاربری  | رمز عبور |
+| Username    | Password |
 |-------------|----------|
 | `sara`      | `123456` |
 | `ali_dev`   | `123456` |
@@ -33,38 +33,38 @@ python run.py
 | `reza_photo`| `123456` |
 | `negar`     | `123456` |
 
-## 🧪 تست
+## 🧪 Tests
 
 ```bash
 python smoke_test.py
 ```
 
-۱۶ بررسی خودکار روی کل جریان (ثبت‌نام، ورود، لایک، کامنت، فالو، آپلود، مجوزها و…).
+16 automated checks covering the whole flow (registration, login, likes, comments, follows, uploads, permissions and more).
 
-## 🗂 ساختار پروژه
+## 🗂 Project structure
 
 ```
-├── run.py                  # نقطه شروع
-├── config.py               # تنظیمات
-├── seed.py                 # داده نمونه
-├── smoke_test.py           # تست دود
+├── run.py                  # Entry point
+├── config.py               # Configuration
+├── seed.py                 # Sample data
+├── smoke_test.py           # Smoke tests
 └── app/
-    ├── __init__.py         # app factory + blueprintها
+    ├── __init__.py         # App factory + blueprints
     ├── models.py           # User, Post, Comment, Like, followers
-    ├── utils.py            # ذخیره/حذف عکس، فیلتر زمان نسبی
+    ├── utils.py            # Image save/delete, relative time filter
     ├── routes/
-    │   ├── auth.py         # ثبت‌نام / ورود / خروج
-    │   ├── main.py         # فید / کاوش / جستجو
-    │   ├── posts.py        # پست، لایک، کامنت (AJAX)
-    │   └── users.py        # پروفایل، ویرایش، فالو
-    ├── templates/          # قالب‌های Jinja (RTL)
-    └── static/             # CSS، JS و آپلودها
+    │   ├── auth.py         # Register / login / logout
+    │   ├── main.py         # Feed / explore / search
+    │   ├── posts.py        # Posts, likes, comments (AJAX)
+    │   └── users.py        # Profile, edit, follow
+    ├── templates/          # Jinja templates
+    └── static/             # CSS, JS and uploads
 ```
 
-## ⚙️ تنظیمات مهم
+## ⚙️ Configuration
 
-- دیتابیس: SQLite در `instance/fotogram.db` (قابل تغییر با `DATABASE_URL`)
-- کلید رمزنگاری: با متغیر محیطی `SECRET_KEY` در تولید واقعی عوض کنید
-- حداکثر حجم عکس: ۸ مگابایت (در `config.py`)
+- Database: SQLite at `instance/fotogram.db` (changeable via `DATABASE_URL`)
+- Secret key: set the `SECRET_KEY` environment variable in production
+- Max image size: 8 MB (in `config.py`)
 
-ساخته‌شده با Flask، Flask-SQLAlchemy، Flask-Login و Flask-WTF 💙
+Built with Flask, Flask-SQLAlchemy, Flask-Login and Flask-WTF 💙

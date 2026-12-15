@@ -26,19 +26,19 @@ def register():
 
         errors = []
         if not (3 <= len(username) <= 30) or not USERNAME_RE.match(username):
-            errors.append('نام کاربری باید بین ۳ تا ۳۰ کاراکتر و فقط شامل حروف، اعداد، نقطه یا زیرخط باشد.')
+            errors.append('Username must be 3-30 characters and contain only letters, numbers, dots or underscores.')
         if not EMAIL_RE.match(email):
-            errors.append('ایمیل معتبر نیست.')
+            errors.append('Email address is not valid.')
         if len(password) < 6:
-            errors.append('رمز عبور باید حداقل ۶ کاراکتر باشد.')
+            errors.append('Password must be at least 6 characters.')
         if password != confirm:
-            errors.append('تکرار رمز عبور با رمز عبور یکسان نیست.')
+            errors.append('Password confirmation does not match.')
 
         if not errors:
             if User.query.filter_by(username=username).first():
-                errors.append('این نام کاربری قبلاً استفاده شده است.')
+                errors.append('This username is already taken.')
             elif User.query.filter_by(email=email).first():
-                errors.append('این ایمیل قبلاً ثبت شده است.')
+                errors.append('This email is already registered.')
 
         if errors:
             for error in errors:
@@ -49,7 +49,7 @@ def register():
             db.session.add(user)
             db.session.commit()
             login_user(user)
-            flash('خوش آمدید! حساب شما با موفقیت ساخته شد. 🎉', 'success')
+            flash('Welcome! Your account has been created. 🎉', 'success')
             return redirect(url_for('users.profile', username=user.username))
 
     return render_template('auth/register.html')
@@ -68,7 +68,7 @@ def login():
                                  (User.email == identifier)).first()
 
         if user is None or not user.check_password(password):
-            flash('نام کاربری/ایمیل یا رمز عبور اشتباه است.', 'error')
+            flash('Incorrect username/email or password.', 'error')
         else:
             login_user(user, remember=request.form.get('remember'))
             next_page = request.args.get('next')
@@ -84,5 +84,5 @@ def login():
 def logout():
     current_app.logger.info(f'User {current_user.username} logged out')
     logout_user()
-    flash('با موفقیت خارج شدید.', 'success')
+    flash('You have been logged out.', 'success')
     return redirect(url_for('auth.login'))

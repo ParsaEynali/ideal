@@ -24,7 +24,7 @@ def create_app(config_class=Config):
     csrf.init_app(app)
 
     login_manager.login_view = 'auth.login'
-    login_manager.login_message = 'لطفاً ابتدا وارد حساب کاربری خود شوید.'
+    login_manager.login_message = 'Please log in to access this page.'
     login_manager.login_message_category = 'warning'
 
     from app.models import User

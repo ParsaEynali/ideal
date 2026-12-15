@@ -18,13 +18,13 @@ def new_post():
 
         filename = save_image(file)
         if filename is None:
-            flash('لطفاً یک تصویر معتبر انتخاب کنید (PNG، JPG، GIF یا WEBP تا ۸ مگابایت).', 'error')
+            flash('Please choose a valid image (PNG, JPG, GIF or WEBP, up to 8 MB).', 'error')
             return render_template('posts/new_post.html')
 
         post = Post(image_file=filename, caption=caption[:500], author=current_user)
         db.session.add(post)
         db.session.commit()
-        flash('پست شما منتشر شد! ✨', 'success')
+        flash('Your post has been published! ✨', 'success')
         return redirect(url_for('posts.post_detail', post_id=post.id))
 
     return render_template('posts/new_post.html')
@@ -100,5 +100,5 @@ def delete_post(post_id):
     username = current_user.username
     db.session.delete(post)
     db.session.commit()
-    flash('پست حذف شد.', 'success')
+    flash('Post deleted.', 'success')
     return redirect(url_for('users.profile', username=username))

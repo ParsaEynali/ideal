@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
-{% block title %}{{ title }} — {{ user.username }} — فتوگرام{% endblock %}
+{% block title %}{{ title }} — {{ user.username }} — Fotogram{% endblock %}
 {% block page_class %}user-list-page{% endblock %}
 
 {% block content %}
-<h2 class="page-title">{{ title }} {{ user.username }}</h2>
+<h2 class="page-title">{{ title }} · {{ user.username }}</h2>
 
 {% if users %}
 <div class="user-list card">
@@ -20,8 +20,8 @@
 {% else %}
 <div class="empty-state card">
     <div class="empty-icon">👥</div>
-    <h3>لیست خالی است</h3>
-    <p>هنوز کسی در این لیست نیست.</p>
+    <h3>Nothing here yet</h3>
+    <p>This list is empty for now.</p>
 </div>
 {% endif %}
 {% endblock %}

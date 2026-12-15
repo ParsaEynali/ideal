@@ -19,7 +19,7 @@ html, body {
 }
 
 body {
-    font-family: 'Vazirmatn', 'Segoe UI', Tahoma, sans-serif;
+    font-family: 'Inter', 'Segoe UI', Tahoma, sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.7;
@@ -241,7 +241,7 @@ a:hover { text-decoration: underline; }
 
 .auth-subtitle { color: var(--muted); margin: 0 0 24px; font-size: .95rem; }
 
-.auth-form { display: grid; gap: 12px; text-align: right; }
+.auth-form { display: grid; gap: 12px; text-align: left; }
 
 .auth-form input[type="text"],
 .auth-form input[type="email"],

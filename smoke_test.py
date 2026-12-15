@@ -25,7 +25,7 @@ def csrf_of(html):
 
 # 1. guest landing
 r = client.get('/')
-check('landing page (guest)', r.status_code == 200 and 'به اشتراک بگذار' in r.get_data(as_text=True))
+check('landing page (guest)', r.status_code == 200 and 'Share your world' in r.get_data(as_text=True))
 
 # 2. login
 r = client.get('/login')
@@ -49,8 +49,8 @@ check('like toggle works', first and second and first['liked'] is not second['li
       and abs(first['likes_count'] - second['likes_count']) == 1)
 
 # 5. comment via AJAX
-r = client.post('/post/1/comment', data={'content': 'تست کامنت'}, headers=ajax_headers)
-check('comment added', r.get_json() and 'تست کامنت' in r.get_json()['content'])
+r = client.post('/post/1/comment', data={'content': 'test comment'}, headers=ajax_headers)
+check('comment added', r.get_json() and 'test comment' in r.get_json()['content'])
 
 # 6. follow via AJAX (toggle, then restore)
 r = client.post('/negar/follow', headers=ajax_headers)
@@ -64,15 +64,15 @@ PNG_1PX = base64.b64decode(
 img = io.BytesIO(PNG_1PX)
 r = client.get('/new')
 token2 = csrf_of(r.get_data(as_text=True))
-r = client.post('/new', data={'image': (img, 'test.png'), 'caption': 'تست آپلود',
+r = client.post('/new', data={'image': (img, 'test.png'), 'caption': 'test upload',
                               'csrf_token': token2},
                 content_type='multipart/form-data', follow_redirects=True)
-check('upload new post', r.status_code == 200 and 'تست آپلود' in r.get_data(as_text=True))
+check('upload new post', r.status_code == 200 and 'test upload' in r.get_data(as_text=True))
 
 # 8. other pages
 for path, needle in [('/explore', 'posts-grid'), ('/search?q=ali', 'ali_dev'),
                      ('/sara', 'profile-stats'), ('/sara/followers', 'page-title'),
-                     ('/post/1', 'comments'), ('/settings', 'ویرایش پروفایل')]:
+                     ('/post/1', 'comments'), ('/settings', 'Edit profile')]:
     r = client.get(path)
     check(f'GET {path}', r.status_code == 200 and needle in r.get_data(as_text=True))
 
@@ -100,7 +100,7 @@ token3 = csrf_of(r.get_data(as_text=True))
 r = client.post('/register', data={'csrf_token': token3, 'username': 'sara',
                                    'email': 'new@example.com', 'password': '123456',
                                    'confirm_password': '123456'})
-check('duplicate username rejected', 'قبلاً استفاده شده' in r.get_data(as_text=True))
+check('duplicate username rejected', 'already taken' in r.get_data(as_text=True))
 
-print('\n' + ('🎉 همه تست‌ها موفق بود' if ok else '⚠️ برخی تست‌ها شکست خورد'))
+print('\n' + ('🎉 All tests passed' if ok else '⚠️ Some tests failed'))
 raise SystemExit(0 if ok else 1)

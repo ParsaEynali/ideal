@@ -58,21 +58,21 @@ def time_ago(value):
         return ''
     seconds = int((datetime_now_utc() - value).total_seconds())
     if seconds < 60:
-        return 'همین حالا'
+        return 'just now'
     minutes = seconds // 60
     if minutes < 60:
-        return f'{minutes} دقیقه پیش'
+        return f'{minutes} minutes ago'
     hours = minutes // 60
     if hours < 24:
-        return f'{hours} ساعت پیش'
+        return f'{hours} hours ago'
     days = hours // 24
     if days < 30:
-        return f'{days} روز پیش'
+        return f'{days} days ago'
     months = days // 30
     if months < 12:
-        return f'{months} ماه پیش'
+        return f'{months} months ago'
     years = months // 12
-    return f'{years} سال پیش'
+    return f'{years} years ago'
 
 
 def datetime_now_utc():
