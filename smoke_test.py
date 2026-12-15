@@ -76,10 +76,37 @@ for path, needle in [('/explore', 'posts-grid'), ('/search?q=ali', 'ali_dev'),
     r = client.get(path)
     check(f'GET {path}', r.status_code == 200 and needle in r.get_data(as_text=True))
 
+# 9. stories: bar on feed, create, viewer, view tracking
+r = client.get('/')
+check('feed shows story bar', r.status_code == 200 and 'story-bar' in r.get_data(as_text=True))
+
+r = client.get('/stories/new')
+token_s = csrf_of(r.get_data(as_text=True))
+r = client.post('/stories/new', data={'image': (io.BytesIO(PNG_1PX), 'story.png'),
+                                      'caption': 'test story', 'csrf_token': token_s},
+                content_type='multipart/form-data', follow_redirects=True)
+check('create story', r.status_code == 200 and 'story-slide' in r.get_data(as_text=True))
+
+with app.app_context():
+    from app.models import Story, User
+    sara = User.query.filter_by(username='sara').first()
+    sara_id = sara.id
+    story_id = sara.active_stories().first().id
+
+r = client.post(f'/story/{story_id}/view', headers=ajax_headers)
+check('story view recorded', r.get_json() and r.get_json()['views_count'] == 1)
+
+r = client.get(f'/stories/user/{sara_id}')
+check('story viewer page', r.status_code == 200 and 'story-progress-seg' in r.get_data(as_text=True))
+
 # 10. guest cannot like (logout first, redirect to login)
 client.get('/logout')
 r = client.post('/post/1/like', headers={'X-Requested-With': 'fetch', 'X-CSRFToken': token})
 check('guest like blocked', r.status_code == 302 and '/login' in r.headers['Location'])
+
+r = client.post('/stories/new', data={'image': (io.BytesIO(PNG_1PX), 'story.png')},
+                content_type='multipart/form-data')
+check('guest story blocked', r.status_code in (302, 400))
 
 # 11. deleting someone else's post forbidden
 r = client.get('/login')
@@ -92,6 +119,20 @@ with app.app_context():
     post_id = sara_post.id
 r = client.post(f'/post/{post_id}/delete', headers={'X-CSRFToken': token4})
 check("delete others' post forbidden", r.status_code == 403)
+
+r = client.post(f'/story/{story_id}/delete', headers={'X-CSRFToken': token4})
+check("delete others' story forbidden", r.status_code == 403)
+
+# 13. author can delete own story, then it is gone
+client.get('/logout')
+r = client.get('/login')
+token5 = csrf_of(r.get_data(as_text=True))
+client.post('/login', data={'csrf_token': token5, 'username': 'sara', 'password': '123456'})
+r = client.post(f'/story/{story_id}/delete', headers={'X-CSRFToken': token5})
+check('delete own story', r.status_code == 302)
+with app.app_context():
+    from app import db as _db
+    check('deleted story gone', _db.session.get(Story, story_id) is None)
 
 # 12. duplicate username rejected (logged in as ali_dev; must be guest)
 client.get('/logout')

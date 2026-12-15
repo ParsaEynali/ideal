@@ -36,11 +36,13 @@ def create_app(config_class=Config):
     from app.routes.auth import auth_bp
     from app.routes.main import main_bp
     from app.routes.posts import posts_bp
+    from app.routes.stories import stories_bp
     from app.routes.users import users_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(main_bp)
     app.register_blueprint(posts_bp)
+    app.register_blueprint(stories_bp)
     app.register_blueprint(users_bp)
 
     from app.utils import time_ago

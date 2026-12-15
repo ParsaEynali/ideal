@@ -1,0 +1,26 @@
+<div class="story-bar card">
+    <a href="{% if my_stories %}{{ url_for('stories.viewer', user_id=current_user.id) }}{% else %}{{ url_for('stories.new_story') }}{% endif %}"
+       class="story">
+        <span class="story-ring {% if not my_stories %}story-ring-self{% endif %}">
+            <img class="avatar" src="{{ url_for('static', filename='uploads/' ~ current_user.avatar_file) }}" alt="">
+            {% if not my_stories %}<span class="story-add">+</span>{% endif %}
+        </span>
+        <span class="story-name">{{ 'Your story' if my_stories else 'Add story' }}</span>
+    </a>
+
+    {% for item in story_users %}
+    <a href="{{ url_for('stories.viewer', user_id=item.user.id) }}" class="story">
+        <span class="story-ring {{ 'seen' if item.seen }}">
+            <img class="avatar" src="{{ url_for('static', filename='uploads/' ~ item.user.avatar_file) }}" alt="">
+        </span>
+        <span class="story-name">{{ item.user.username }}</span>
+    </a>
+    {% endfor %}
+
+    <a href="{{ url_for('stories.new_story') }}" class="story" title="Add a story">
+        <span class="story-ring story-ring-new">
+            <span class="story-new-icon">＋</span>
+        </span>
+        <span class="story-name">New</span>
+    </a>
+</div>

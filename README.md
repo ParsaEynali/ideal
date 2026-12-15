@@ -6,6 +6,7 @@ An Instagram-style photo-sharing social network built with **Flask** and **SQLAl
 
 - 🔐 Sign-up and login with secure password hashing (Werkzeug) + CSRF protection
 - 📸 Publish photo posts with captions (file validation, drag-and-drop upload support)
+- 🫧 Stories that disappear after 24 hours, with a story bar, full-screen viewer, progress bars and view tracking
 - ❤️ AJAX likes (no page reload)
 - 💬 Commenting and comment deletion
 - 🧑‍🤝‍🧑 Follow / unfollow and a personal feed from the people you follow
@@ -39,7 +40,7 @@ Then open in your browser: `http://127.0.0.1:5000`
 python smoke_test.py
 ```
 
-16 automated checks covering the whole flow (registration, login, likes, comments, follows, uploads, permissions and more).
+24 automated checks covering the whole flow (registration, login, likes, comments, follows, uploads, stories, permissions and more).
 
 ## 🗂 Project structure
 
@@ -50,12 +51,13 @@ python smoke_test.py
 ├── smoke_test.py           # Smoke tests
 └── app/
     ├── __init__.py         # App factory + blueprints
-    ├── models.py           # User, Post, Comment, Like, followers
+    ├── models.py           # User, Post, Comment, Like, Story, followers
     ├── utils.py            # Image save/delete, relative time filter
     ├── routes/
     │   ├── auth.py         # Register / login / logout
     │   ├── main.py         # Feed / explore / search
     │   ├── posts.py        # Posts, likes, comments (AJAX)
+    │   ├── stories.py      # Stories: create, viewer, views, delete
     │   └── users.py        # Profile, edit, follow
     ├── templates/          # Jinja templates
     └── static/             # CSS, JS and uploads

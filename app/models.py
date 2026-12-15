@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -38,6 +38,8 @@ class User(UserMixin, db.Model):
 
     likes = db.relationship('Like', backref='user', lazy='dynamic',
                             cascade='all, delete-orphan')
+    stories = db.relationship('Story', backref='author', lazy='dynamic',
+                              cascade='all, delete-orphan')
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -67,6 +69,11 @@ class User(UserMixin, db.Model):
     @property
     def posts_count(self):
         return self.posts.count()
+
+    def active_stories(self):
+        cutoff = datetime.utcnow() - timedelta(hours=24)
+        return (self.stories.filter(Story.created_at > cutoff)
+                .order_by(Story.created_at.asc()))
 
 
 class Post(db.Model):
@@ -109,4 +116,37 @@ class Like(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     post_id = db.Column(db.Integer, db.ForeignKey('post.id'), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class Story(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    image_file = db.Column(db.String(120), nullable=False)
+    caption = db.Column(db.String(200), default='')
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+    views = db.relationship('StoryView', backref='story', lazy='dynamic',
+                            cascade='all, delete-orphan')
+
+    @property
+    def is_expired(self):
+        return datetime.utcnow() - self.created_at > timedelta(hours=24)
+
+    @property
+    def views_count(self):
+        return self.views.count()
+
+    def is_viewed_by(self, user):
+        if user is None or not user.is_authenticated:
+            return False
+        return self.views.filter_by(user_id=user.id).count() > 0
+
+
+class StoryView(db.Model):
+    __table_args__ = (db.UniqueConstraint('user_id', 'story_id', name='unique_story_view'),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    story_id = db.Column(db.Integer, db.ForeignKey('story.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)

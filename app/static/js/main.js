@@ -123,3 +123,68 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 4000);
     });
 });
+
+    /* ---------- Story viewer ---------- */
+    const viewer = document.getElementById('storyViewer');
+    if (viewer) {
+        const slides = Array.from(viewer.querySelectorAll('.story-slide'));
+        const segments = Array.from(viewer.querySelectorAll('.story-progress-seg'));
+        const timeEl = document.getElementById('storyTime');
+        const viewsEl = document.getElementById('storyViews');
+        const deleteForm = document.getElementById('storyDeleteForm');
+        let index = 0;
+        let timer = null;
+        const STORY_DURATION = 5000;
+
+        const show = (i) => {
+            if (i < 0 || i >= slides.length) {
+                window.location.href = '/';
+                return;
+            }
+            index = i;
+            slides.forEach((slide, idx) => slide.classList.toggle('active', idx === i));
+            segments.forEach((seg, idx) => {
+                seg.classList.remove('active', 'done');
+                if (idx < i) seg.classList.add('done');
+            });
+
+            const slide = slides[i];
+            if (timeEl) timeEl.textContent = slide.dataset.timeago;
+
+            if (viewsEl) {
+                viewsEl.textContent = slide.dataset.own
+                    ? `${slide.dataset.views} views`
+                    : '';
+            }
+            if (deleteForm) {
+                deleteForm.action = `/story/${slide.dataset.storyId}/delete`;
+            }
+
+            void segments[i].offsetWidth;
+            segments[i].classList.add('active');
+
+            clearTimeout(timer);
+            timer = setTimeout(() => show(i + 1), STORY_DURATION);
+
+            if (slide.dataset.own !== 'true') {
+                fetch(`/story/${slide.dataset.storyId}/view`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'fetch',
+                        'X-CSRFToken': csrfToken,
+                    },
+                }).catch(() => {});
+            }
+        };
+
+        document.getElementById('storyPrev').addEventListener('click', () => show(index - 1));
+        document.getElementById('storyNext').addEventListener('click', () => show(index + 1));
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') show(index - 1);
+            if (e.key === 'ArrowRight') show(index + 1);
+            if (e.key === 'Escape') window.location.href = '/';
+        });
+
+        show(0);
+    }

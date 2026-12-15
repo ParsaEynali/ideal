@@ -15,7 +15,9 @@ users_bp = Blueprint('users', __name__)
 def profile(username):
     user = User.query.filter_by(username=username.lower()).first_or_404()
     posts = user.posts.order_by(Post.created_at.desc()).all()
-    return render_template('users/profile.html', user=user, posts=posts)
+    active_story = user.active_stories().first()
+    return render_template('users/profile.html', user=user, posts=posts,
+                           active_story=active_story)
 
 
 @users_bp.route('/settings', methods=['GET', 'POST'])

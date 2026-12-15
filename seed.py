@@ -5,7 +5,7 @@ import random
 from werkzeug.security import generate_password_hash
 
 from app import create_app, db
-from app.models import Comment, Like, Post, User
+from app.models import Comment, Like, Post, Story, User
 
 PALETTES = [
     ((240, 148, 51), (188, 24, 136)),
@@ -41,6 +41,13 @@ COMMENTS = [
     'Great framing!',
     'I love vibes like this too ✨',
     'Wow! 🤩',
+]
+
+STORY_CAPTIONS = [
+    'Behind the scenes today 🎬',
+    'Mood of the day ✨',
+    'Can\'t get enough of this place 🌅',
+    'Quick snapshot 📸',
 ]
 
 
@@ -111,8 +118,20 @@ def main():
                     db.session.add(Comment(content=random.choice(COMMENTS),
                                            user_id=user.id, post_id=post.id))
 
+        n_stories = 0
+        for user in users:
+            if random.random() < 0.8:
+                palette = random.choice(PALETTES)
+                for j in range(random.randint(1, 2)):
+                    filename = f'story_{user.username}_{j}.svg'
+                    make_gradient_svg(os.path.join(upload, filename), palette)
+                    db.session.add(Story(image_file=filename,
+                                         caption=random.choice(STORY_CAPTIONS),
+                                         author=user))
+                    n_stories += 1
         db.session.commit()
-        print('✅ Sample data created successfully! (run python run.py, then log in with sara / 123456)')
+        print(f'✅ Sample data created successfully! ({n_stories} stories) '
+              '(run python run.py, then log in with sara / 123456)')
 
 
 if __name__ == '__main__':

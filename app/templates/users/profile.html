@@ -5,8 +5,14 @@
 {% block content %}
 <div class="profile-layout">
     <section class="profile-header card">
-        <img class="avatar avatar-xl story-ring"
-             src="{{ url_for('static', filename='uploads/' ~ user.avatar_file) }}" alt="">
+        {% if active_story %}
+        <a href="{{ url_for('stories.viewer', user_id=user.id) }}" class="story-ring profile-story-ring"
+           title="View story">
+            <img class="avatar avatar-xl" src="{{ url_for('static', filename='uploads/' ~ user.avatar_file) }}" alt="">
+        </a>
+        {% else %}
+        <img class="avatar avatar-xl" src="{{ url_for('static', filename='uploads/' ~ user.avatar_file) }}" alt="">
+        {% endif %}
 
         <div class="profile-info">
             <div class="profile-top-row">

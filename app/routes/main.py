@@ -22,8 +22,21 @@ def index():
     suggestions = (User.query.filter(User.id.notin_(followed_ids))
                    .order_by(User.id.desc()).limit(5).all())
 
+    my_stories = current_user.active_stories().all()
+    story_users = []
+    for followed_user in current_user.followed:
+        stories = followed_user.active_stories().all()
+        if stories:
+            story_users.append({
+                'user': followed_user,
+                'stories': stories,
+                'seen': all(story.is_viewed_by(current_user) for story in stories),
+            })
+    story_users.sort(key=lambda item: item['stories'][-1].created_at, reverse=True)
+
     return render_template('main/feed.html', posts=posts.items, suggestions=suggestions,
-                           page=page, has_next=posts.has_next)
+                           page=page, has_next=posts.has_next,
+                           my_stories=my_stories, story_users=story_users)
 
 
 @main_bp.route('/explore')

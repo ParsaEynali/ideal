@@ -2,6 +2,8 @@
 {% block page_class %}feed-page{% endblock %}
 
 {% block content %}
+{% include 'partials/story_bar.html' %}
+
 <div class="feed-layout">
     <div class="feed-main">
         {% if posts %}
