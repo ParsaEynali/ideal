@@ -1,3 +1,4 @@
+{% from 'partials/media.html' import grid_item %}
 {% extends 'base.html' %}
 {% block title %}{{ user.username }} (@{{ user.username }}) — Fotogram{% endblock %}
 {% block page_class %}profile-page{% endblock %}
@@ -19,6 +20,7 @@
                 <h2>{{ user.username }}</h2>
                 {% if current_user.is_authenticated and current_user == user %}
                 <a href="{{ url_for('users.edit_profile') }}" class="btn btn-ghost btn-sm">Edit profile</a>
+                <a href="{{ url_for('users.saved') }}" class="btn btn-ghost btn-sm">Saved</a>
                 {% elif current_user.is_authenticated %}
                 <button class="follow-btn btn btn-sm {% if current_user.is_following(user) %}btn-ghost{% else %}btn-primary{% endif %}"
                         data-username="{{ user.username }}"
@@ -47,13 +49,7 @@
     {% if posts %}
     <div class="posts-grid">
         {% for post in posts %}
-        <a href="{{ url_for('posts.post_detail', post_id=post.id) }}" class="grid-item">
-            <img src="{{ url_for('static', filename='uploads/' ~ post.image_file) }}" alt="">
-            <div class="grid-overlay">
-                <span>❤️ {{ post.likes_count }}</span>
-                <span>💬 {{ post.comments_count }}</span>
-            </div>
-        </a>
+        {{ grid_item(post) }}
         {% endfor %}
     </div>
     {% else %}

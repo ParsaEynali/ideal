@@ -188,3 +188,105 @@ document.addEventListener('DOMContentLoaded', () => {
 
         show(0);
     }
+
+    /* ---------- Save / bookmark buttons (AJAX) ---------- */
+    document.querySelectorAll('.save-btn').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            if (btn.dataset.guest === 'true') {
+                window.location.href = '/login';
+                return;
+            }
+
+            const postId = btn.dataset.postId;
+            try {
+                const response = await fetch(`/post/${postId}/save`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'fetch',
+                        'X-CSRFToken': csrfToken,
+                    },
+                });
+                if (!response.ok) throw new Error('save failed');
+                const data = await response.json();
+
+                document.querySelectorAll(`.save-btn[data-post-id="${postId}"]`).forEach((other) => {
+                    other.classList.toggle('saved', data.saved);
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        });
+    });
+
+    /* ---------- Direct messages ---------- */
+    const dmThread = document.getElementById('dmThread');
+    if (dmThread) {
+        const username = dmThread.dataset.username;
+        const box = document.getElementById('threadMessages');
+        const form = document.getElementById('dmForm');
+        const input = document.getElementById('dmInput');
+
+        const lastId = () => {
+            const items = box.querySelectorAll('.dm[data-id]');
+            return items.length ? parseInt(items[items.length - 1].dataset.id, 10) : 0;
+        };
+
+        const scrollDown = () => { box.scrollTop = box.scrollHeight; };
+        scrollDown();
+
+        const appendMessage = (message) => {
+            const div = document.createElement('div');
+            div.className = `dm ${message.mine ? 'dm-mine' : 'dm-theirs'}`;
+            div.dataset.id = message.id;
+
+            const p = document.createElement('p');
+            p.textContent = message.body;
+            const time = document.createElement('span');
+            time.className = 'muted dm-time';
+            time.textContent = message.time;
+            div.appendChild(p);
+            div.appendChild(time);
+            box.appendChild(div);
+            scrollDown();
+        };
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const body = input.value.trim();
+            if (!body) return;
+            input.value = '';
+
+            try {
+                const response = await fetch(`/messages/${username}/send`, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'fetch',
+                        'X-CSRFToken': csrfToken,
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({ body }).toString(),
+                });
+                if (!response.ok) throw new Error('send failed');
+                const data = await response.json();
+                appendMessage(data);
+            } catch (err) {
+                console.error(err);
+                input.value = body;
+            }
+        });
+
+        setInterval(async () => {
+            try {
+                const response = await fetch(
+                    `/messages/${username}/poll?after=${lastId()}`,
+                    { headers: { 'X-Requested-With': 'fetch' } },
+                );
+                if (!response.ok) return;
+                const data = await response.json();
+                data.messages.forEach(appendMessage);
+            } catch (err) {
+                console.error(err);
+            }
+        }, 4000);
+    }

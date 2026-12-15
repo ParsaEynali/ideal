@@ -5,7 +5,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import or_
 
 from app import db
-from app.models import Post, User
+from app.models import Bookmark, Post, User
 from app.utils import delete_image, save_image
 
 users_bp = Blueprint('users', __name__)
@@ -78,3 +78,13 @@ def following(username):
     user = User.query.filter_by(username=username.lower()).first_or_404()
     return render_template('users/user_list.html', user=user,
                            users=user.followed.all(), title='Following')
+
+
+@users_bp.route('/saved')
+@login_required
+def saved():
+    posts = (Post.query.join(Bookmark, Bookmark.post_id == Post.id)
+             .filter(Bookmark.user_id == current_user.id)
+             .order_by(Post.created_at.desc())
+             .all())
+    return render_template('users/saved.html', posts=posts)

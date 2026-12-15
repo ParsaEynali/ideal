@@ -3,8 +3,8 @@ from flask import (Blueprint, abort, flash, jsonify, redirect, render_template,
 from flask_login import current_user, login_required
 
 from app import db
-from app.models import Comment, Like, Post
-from app.utils import delete_image, save_image
+from app.models import Bookmark, Comment, Like, Post
+from app.utils import delete_image, is_video_file, save_image
 
 posts_bp = Blueprint('posts', __name__)
 
@@ -18,10 +18,12 @@ def new_post():
 
         filename = save_image(file)
         if filename is None:
-            flash('Please choose a valid image (PNG, JPG, GIF or WEBP, up to 8 MB).', 'error')
+            flash('Please choose a valid photo or video (PNG, JPG, GIF, WEBP, MP4, WEBM or MOV, up to 64 MB).', 'error')
             return render_template('posts/new_post.html')
 
-        post = Post(image_file=filename, caption=caption[:500], author=current_user)
+        media_type = 'video' if is_video_file(file.filename) else 'image'
+        post = Post(image_file=filename, media_type=media_type, caption=caption[:500],
+                    author=current_user)
         db.session.add(post)
         db.session.commit()
         flash('Your post has been published! ✨', 'success')
@@ -102,3 +104,22 @@ def delete_post(post_id):
     db.session.commit()
     flash('Post deleted.', 'success')
     return redirect(url_for('users.profile', username=username))
+
+
+@posts_bp.route('/post/<int:post_id>/save', methods=['POST'])
+@login_required
+def save_post(post_id):
+    post = Post.query.get_or_404(post_id)
+    existing = Bookmark.query.filter_by(user_id=current_user.id, post_id=post.id).first()
+
+    if existing:
+        db.session.delete(existing)
+        saved = False
+    else:
+        db.session.add(Bookmark(user_id=current_user.id, post_id=post.id))
+        saved = True
+
+    db.session.commit()
+    if request.headers.get('X-Requested-With') == 'fetch':
+        return jsonify({'saved': saved})
+    return redirect(request.referrer or url_for('posts.post_detail', post_id=post.id))

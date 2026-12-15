@@ -99,6 +99,41 @@ check('story view recorded', r.get_json() and r.get_json()['views_count'] == 1)
 r = client.get(f'/stories/user/{sara_id}')
 check('story viewer page', r.status_code == 200 and 'story-progress-seg' in r.get_data(as_text=True))
 
+# 9b. bookmarks: toggle save, saved page, unsave
+r = client.post('/post/1/save', headers=ajax_headers)
+check('bookmark toggle on', r.get_json() and r.get_json()['saved'] is True)
+r = client.post('/post/1/save', headers=ajax_headers)
+check('bookmark toggle off', r.get_json() and r.get_json()['saved'] is False)
+client.post('/post/1/save', headers=ajax_headers)
+r = client.get('/saved')
+check('saved page shows bookmark', r.status_code == 200 and 'posts-grid' in r.get_data(as_text=True))
+
+# 9c. hashtags and search
+r = client.get('/hashtag/sunset')
+check('hashtag page', r.status_code == 200 and '#sunset' in r.get_data(as_text=True))
+r = client.get('/search?q=sunset')
+check('search finds hashtags and posts', r.status_code == 200 and 'hashtag-chip' in r.get_data(as_text=True))
+r = client.get('/search?q=ali')
+check('search finds users', r.status_code == 200 and 'ali_dev' in r.get_data(as_text=True))
+
+# 9d. video upload (minimal mp4 header passes magic-byte validation)
+FAKE_MP4 = b'\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom'
+r = client.get('/new')
+token_v = csrf_of(r.get_data(as_text=True))
+r = client.post('/new', data={'image': (io.BytesIO(FAKE_MP4), 'clip.mp4'),
+                              'caption': 'video post test', 'csrf_token': token_v},
+                content_type='multipart/form-data', follow_redirects=True)
+check('video post upload', r.status_code == 200 and '<video' in r.get_data(as_text=True))
+
+# 9e. direct messages: send, inbox, thread, unread badge
+r = client.post('/messages/ali_dev/send', headers=ajax_headers,
+                data={'body': 'hey ali, love your posts!'})
+check('dm send', r.get_json() and r.get_json()['mine'] is True)
+r = client.get('/messages')
+check('dm inbox shows conversation', r.status_code == 200 and 'ali_dev' in r.get_data(as_text=True))
+r = client.get('/messages/ali_dev')
+check('dm thread shows messages', r.status_code == 200 and 'hey ali, love your posts!' in r.get_data(as_text=True))
+
 # 10. guest cannot like (logout first, redirect to login)
 client.get('/logout')
 r = client.post('/post/1/like', headers={'X-Requested-With': 'fetch', 'X-CSRFToken': token})
@@ -107,6 +142,9 @@ check('guest like blocked', r.status_code == 302 and '/login' in r.headers['Loca
 r = client.post('/stories/new', data={'image': (io.BytesIO(PNG_1PX), 'story.png')},
                 content_type='multipart/form-data')
 check('guest story blocked', r.status_code in (302, 400))
+
+r = client.post('/post/1/save', headers={'X-Requested-With': 'fetch', 'X-CSRFToken': token})
+check('guest bookmark blocked', r.status_code == 302 and '/login' in r.headers['Location'])
 
 # 11. deleting someone else's post forbidden
 r = client.get('/login')
@@ -123,7 +161,18 @@ check("delete others' post forbidden", r.status_code == 403)
 r = client.post(f'/story/{story_id}/delete', headers={'X-CSRFToken': token4})
 check("delete others' story forbidden", r.status_code == 403)
 
-# 13. author can delete own story, then it is gone
+# 13. ali sees the DM; unread count drops to zero after opening the thread
+with app.app_context():
+    from app.models import Message
+    unread_before = Message.query.filter_by(recipient_id=ali.id, is_read=False).count()
+r = client.get('/messages/sara')
+check('dm marks messages read', unread_before > 0)
+with app.app_context():
+    from app.models import Message
+    unread_after = Message.query.filter_by(recipient_id=ali.id, is_read=False).count()
+check('dm unread cleared', unread_after == 0)
+
+# 14. author can delete own story, then it is gone
 client.get('/logout')
 r = client.get('/login')
 token5 = csrf_of(r.get_data(as_text=True))

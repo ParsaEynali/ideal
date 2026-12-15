@@ -5,7 +5,7 @@ import random
 from werkzeug.security import generate_password_hash
 
 from app import create_app, db
-from app.models import Comment, Like, Post, Story, User
+from app.models import Comment, Like, Message, Post, Story, User
 
 PALETTES = [
     ((240, 148, 51), (188, 24, 136)),
@@ -25,14 +25,14 @@ USERS = [
 ]
 
 CAPTIONS = [
-    "Today's sunset was incredible! 🌅",
-    'A good day with friends ❤️',
-    'I really love this shot 📷',
-    'The view from the top of the mountain is stunning 🏔',
-    'Morning coffee + rain ☕🌧',
-    'Rain-washed streets at night 🌃',
-    'Coding with this view never gets old 💻',
-    'Where should the next trip be? ✈️',
+    "Today's sunset was incredible! 🌅 #sunset #goldenhour",
+    'A good day with friends ❤️ #friends #goodvibes',
+    'I really love this shot 📷 #photography',
+    'The view from the top of the mountain is stunning 🏔 #nature #hiking',
+    'Morning coffee + rain ☕🌧 #coffee #rainyday',
+    'Rain-washed streets at night 🌃 #nightlife #citylights',
+    'Coding with this view never gets old 💻 #coding #devlife',
+    'Where should the next trip be? ✈️ #travel #wanderlust',
 ]
 
 COMMENTS = [
@@ -129,6 +129,11 @@ def main():
                                          caption=random.choice(STORY_CAPTIONS),
                                          author=user))
                     n_stories += 1
+        dm_pairs = [(users[1], users[0], 'Hey! Loved your last post 🔥'),
+                    (users[0], users[1], 'Thanks!! More coming this weekend 😄'),
+                    (users[3], users[0], 'Coffee sometime this week? ☕')]
+        for sender, recipient, body in dm_pairs:
+            db.session.add(Message(sender_id=sender.id, recipient_id=recipient.id, body=body))
         db.session.commit()
         print(f'✅ Sample data created successfully! ({n_stories} stories) '
               '(run python run.py, then log in with sara / 123456)')

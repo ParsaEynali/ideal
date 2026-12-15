@@ -1,3 +1,4 @@
+{% from 'partials/media.html' import media_tag %}
 <article class="post-card card" data-post-id="{{ post.id }}">
     <header class="post-header">
         <a href="{{ url_for('users.profile', username=post.author.username) }}" class="user-row">
@@ -17,7 +18,8 @@
     </header>
 
     <a href="{{ url_for('posts.post_detail', post_id=post.id) }}" class="post-image-link">
-        <img class="post-image" src="{{ url_for('static', filename='uploads/' ~ post.image_file) }}" alt="{{ post.caption[:40] }}">
+        {{ media_tag(post, 'post-image') }}
+        {% if post.media_type == 'video' %}<span class="grid-video-badge">▶</span>{% endif %}
     </a>
 
     <div class="post-body">
@@ -32,12 +34,18 @@
             <a href="{{ url_for('posts.post_detail', post_id=post.id) }}#comments" class="comment-link" title="Comments">💬
                 <span class="comments-count">{{ post.comments_count }}</span>
             </a>
+            <button class="save-btn {% if post.is_saved_by(current_user) %}saved{% endif %}"
+                    data-post-id="{{ post.id }}"
+                    {% if not current_user.is_authenticated %}data-guest="true"{% endif %}
+                    title="Save">
+                <svg class="bookmark-icon" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.2L5 21V4a1 1 0 0 1 1-1z"/></svg>
+            </button>
         </div>
 
         {% if post.caption %}
         <p class="post-caption">
             <a href="{{ url_for('users.profile', username=post.author.username) }}" class="caption-user">{{ post.author.username }}</a>
-            {{ post.caption }}
+            {{ post.caption | hashtags }}
         </p>
         {% endif %}
     </div>

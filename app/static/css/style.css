@@ -923,3 +923,162 @@ a:hover { text-decoration: underline; }
         min-height: 100vh;
     }
 }
+
+/* ---------- Messages / DMs ---------- */
+.nav-messages { position: relative; }
+.nav-badge {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 16px;
+    height: 16px;
+    line-height: 16px;
+    border-radius: 8px;
+    text-align: center;
+    padding: 0 4px;
+}
+.conversation-list { display: flex; flex-direction: column; }
+.conversation { position: relative; padding: 10px 8px; border-radius: 10px; }
+.conversation:hover { background: var(--bg); }
+.conversation.unread { background: #f0f4ff; }
+.conversation.unread .user-row-text strong::after {
+    content: ' ●';
+    color: var(--primary);
+    font-size: 10px;
+}
+.convo-preview { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.unread-badge {
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 20px;
+    height: 20px;
+    line-height: 20px;
+    border-radius: 10px;
+    text-align: center;
+    padding: 0 6px;
+}
+
+.thread { display: flex; flex-direction: column; height: 70vh; min-height: 480px; }
+.thread-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+}
+.thread-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.dm { max-width: 72%; display: flex; flex-direction: column; }
+.dm p {
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.45;
+}
+.dm-mine { align-self: flex-end; align-items: flex-end; }
+.dm-mine p { background: var(--primary); color: #fff; border-bottom-right-radius: 6px; }
+.dm-theirs { align-self: flex-start; align-items: flex-start; }
+.dm-theirs p { background: var(--bg); border-bottom-left-radius: 6px; }
+.dm-time { font-size: 11px; margin-top: 3px; }
+.thread-form {
+    display: flex;
+    gap: 8px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+}
+.thread-form input[type="text"] { flex: 1; }
+
+/* ---------- Save / bookmark ---------- */
+.post-actions { position: relative; }
+.save-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-left: auto;
+    padding: 4px;
+    display: inline-flex;
+    color: var(--text);
+}
+.post-actions .save-btn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+.bookmark-icon {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+.save-btn.saved .bookmark-icon { fill: currentColor; }
+.save-btn.saved { color: var(--primary); }
+
+/* ---------- Hashtags ---------- */
+.hashtag { color: #1a5fb4; font-weight: 600; }
+.hashtag:hover { text-decoration: underline; }
+.hashtag-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
+.hashtag-chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    text-decoration: none;
+}
+.hashtag-chip:hover { border-color: var(--primary); text-decoration: none; }
+.hashtag-header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.hashtag-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text);
+}
+.search-big-form { margin: 0 0 20px; }
+.search-big-form input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    background: var(--card);
+}
+
+/* ---------- Video ---------- */
+.grid-media {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+}
+.grid-video-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, .6);
+    color: #fff;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    pointer-events: none;
+}
+.grid-item { position: relative; }
+.post-image-link { position: relative; display: block; }

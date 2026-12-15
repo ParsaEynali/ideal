@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Chat with {{ other.username }} — Fotogram{% endblock %}
+{% block page_class %}thread-page{% endblock %}
+
+{% block content %}
+<div class="thread card" id="dmThread" data-username="{{ other.username }}">
+    <header class="thread-header">
+        <a href="{{ url_for('users.profile', username=other.username) }}" class="user-row">
+            <img class="avatar avatar-md" src="{{ url_for('static', filename='uploads/' ~ other.avatar_file) }}" alt="">
+            <div class="user-row-text">
+                <strong>{{ other.username }}</strong>
+                <span class="muted">{{ other.full_name }}</span>
+            </div>
+        </a>
+        <a href="{{ url_for('messages.inbox') }}" class="story-close" title="Back">←</a>
+    </header>
+
+    <div class="thread-messages" id="threadMessages">
+        {% for message in messages %}
+        <div class="dm {{ 'dm-mine' if message.sender_id == current_user.id else 'dm-theirs' }}" data-id="{{ message.id }}">
+            <p>{{ message.body }}</p>
+            <span class="muted dm-time">{{ message.created_at | timeago }}</span>
+        </div>
+        {% else %}
+        <p class="muted no-comments">Say hi to {{ other.username }} 👋</p>
+        {% endfor %}
+    </div>
+
+    <form class="thread-form" id="dmForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="body" id="dmInput" placeholder="Message…" maxlength="1000" autocomplete="off" required>
+        <button type="submit" class="btn btn-primary">Send</button>
+    </form>
+</div>
+{% endblock %}

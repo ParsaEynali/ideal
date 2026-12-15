@@ -1,7 +1,7 @@
 import os
 
 from flask import Flask
-from flask_login import LoginManager
+from flask_login import LoginManager, current_user
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import CSRFProtect
 
@@ -35,6 +35,7 @@ def create_app(config_class=Config):
 
     from app.routes.auth import auth_bp
     from app.routes.main import main_bp
+    from app.routes.messages import messages_bp
     from app.routes.posts import posts_bp
     from app.routes.stories import stories_bp
     from app.routes.users import users_bp
@@ -44,11 +45,20 @@ def create_app(config_class=Config):
     app.register_blueprint(posts_bp)
     app.register_blueprint(stories_bp)
     app.register_blueprint(users_bp)
+    app.register_blueprint(messages_bp)
 
-    from app.utils import time_ago
+    from app.utils import linkify_hashtags, time_ago
     app.jinja_env.filters['timeago'] = time_ago
+    app.jinja_env.filters['hashtags'] = linkify_hashtags
 
     with app.app_context():
         db.create_all()
+
+    @app.context_processor
+    def inject_unread_messages():
+        if current_user.is_authenticated:
+            from app.routes.messages import unread_count_for
+            return {'unread_messages_count': unread_count_for(current_user)}
+        return {'unread_messages_count': 0}
 
     return app

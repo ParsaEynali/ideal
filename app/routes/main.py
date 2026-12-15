@@ -1,9 +1,18 @@
-from flask import Blueprint, render_template, request
+from flask import Blueprint, abort, render_template, request
 from flask_login import current_user, login_required
 
 from app.models import Post, User
+from app.utils import extract_hashtags
 
 main_bp = Blueprint('main', __name__)
+
+
+def all_hashtags():
+    counts = {}
+    for (caption,) in Post.query.with_entities(Post.caption).all():
+        for tag in extract_hashtags(caption):
+            counts[tag] = counts.get(tag, 0) + 1
+    return counts
 
 
 @main_bp.route('/')
@@ -51,9 +60,36 @@ def explore():
 
 @main_bp.route('/search')
 def search():
-    query = request.args.get('q', '').strip()
+    query = request.args.get('q', '').strip().lstrip('#').strip().lower()
+
     users = []
+    posts = []
+    hashtags = []
+
     if query:
         users = User.query.filter(User.username.ilike(f'%{query}%') |
                                   User.full_name.ilike(f'%{query}%')).limit(20).all()
-    return render_template('main/search.html', query=query, users=users)
+        posts = (Post.query.filter(Post.caption.ilike(f'%{query}%'))
+                 .order_by(Post.created_at.desc()).limit(12).all())
+        hashtags = [(tag, count) for tag, count in all_hashtags().items()
+                    if query in tag]
+        hashtags.sort(key=lambda item: item[1], reverse=True)
+        hashtags = hashtags[:10]
+    else:
+        hashtags = sorted(all_hashtags().items(), key=lambda item: item[1],
+                          reverse=True)[:8]
+
+    return render_template('main/search.html', query=query, users=users,
+                           posts=posts, hashtags=hashtags)
+
+
+@main_bp.route('/hashtag/<tag>')
+def hashtag(tag):
+    tag = tag.lower().strip()
+    matching = [post for post in Post.query.order_by(Post.created_at.desc()).all()
+                if tag in extract_hashtags(post.caption)]
+    counts = all_hashtags()
+    related = [(name, count) for name, count in counts.items() if name != tag]
+    related.sort(key=lambda item: item[1], reverse=True)
+    return render_template('main/hashtag.html', tag=tag, posts=matching,
+                           post_count=len(matching), related=related[:6])

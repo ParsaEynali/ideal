@@ -12,12 +12,12 @@
         <div class="upload-area" id="uploadArea">
             <div class="upload-placeholder" id="uploadPlaceholder">
                 <div class="empty-icon">🖼</div>
-                <p>Choose a photo</p>
-                <span class="muted">PNG, JPG, GIF or WEBP — up to 8 MB</span>
+                <p>Choose a photo or video</p>
+                <span class="muted">PNG, JPG, GIF, WEBP, MP4, WEBM or MOV — up to 64 MB</span>
             </div>
             <img id="imagePreview" class="image-preview hidden" src="" alt="">
         </div>
-        <input type="file" name="image" id="imageInput" accept="image/*" required>
+        <input type="file" name="image" id="imageInput" accept="image/*,video/*" required>
 
         <textarea name="caption" rows="3" maxlength="500"
                   placeholder="Write a caption…"></textarea>

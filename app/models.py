@@ -40,6 +40,14 @@ class User(UserMixin, db.Model):
                             cascade='all, delete-orphan')
     stories = db.relationship('Story', backref='author', lazy='dynamic',
                               cascade='all, delete-orphan')
+    bookmarks = db.relationship('Bookmark', backref='user', lazy='dynamic',
+                                cascade='all, delete-orphan')
+    sent_messages = db.relationship('Message', backref='sender', lazy='dynamic',
+                                    foreign_keys='Message.sender_id',
+                                    cascade='all, delete-orphan')
+    received_messages = db.relationship('Message', backref='recipient', lazy='dynamic',
+                                        foreign_keys='Message.recipient_id',
+                                        cascade='all, delete-orphan')
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -79,6 +87,7 @@ class User(UserMixin, db.Model):
 class Post(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     image_file = db.Column(db.String(120), nullable=False)
+    media_type = db.Column(db.String(10), default='image')
     caption = db.Column(db.String(500), default='')
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
@@ -100,6 +109,11 @@ class Post(db.Model):
         if user is None or not user.is_authenticated:
             return False
         return self.likes.filter_by(user_id=user.id).count() > 0
+
+    def is_saved_by(self, user):
+        if user is None or not user.is_authenticated:
+            return False
+        return self.bookmarks.filter_by(user_id=user.id).count() > 0
 
 
 class Comment(db.Model):
@@ -150,3 +164,27 @@ class StoryView(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     story_id = db.Column(db.Integer, db.ForeignKey('story.id'), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class Bookmark(db.Model):
+    __table_args__ = (db.UniqueConstraint('user_id', 'post_id', name='unique_bookmark'),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    post_id = db.Column(db.Integer, db.ForeignKey('post.id'), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    post = db.relationship('Post', backref=db.backref('bookmarks', lazy='dynamic'))
+
+
+class Message(db.Model):
+    sender_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+    recipient_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False, index=True)
+
+    id = db.Column(db.Integer, primary_key=True)
+    body = db.Column(db.String(1000), nullable=False)
+    is_read = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+    def other_user_id(self, me_id):
+        return self.recipient_id if self.sender_id == me_id else self.sender_id
