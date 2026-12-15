@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}{{ user.username }} (@{{ user.username }}) — فتوگرام{% endblock %}
+{% block page_class %}profile-page{% endblock %}
+
+{% block content %}
+<div class="profile-layout">
+    <section class="profile-header card">
+        <img class="avatar avatar-xl story-ring"
+             src="{{ url_for('static', filename='uploads/' ~ user.avatar_file) }}" alt="">
+
+        <div class="profile-info">
+            <div class="profile-top-row">
+                <h2>{{ user.username }}</h2>
+                {% if current_user.is_authenticated and current_user == user %}
+                <a href="{{ url_for('users.edit_profile') }}" class="btn btn-ghost btn-sm">ویرایش پروفایل</a>
+                {% elif current_user.is_authenticated %}
+                <button class="follow-btn btn btn-sm {% if current_user.is_following(user) %}btn-ghost{% else %}btn-primary{% endif %}"
+                        data-username="{{ user.username }}"
+                        {% if current_user.is_following(user) %}data-following="true"{% endif %}>
+                    {{ 'دنبال‌شده ✓' if current_user.is_following(user) else 'دنبال کردن' }}
+                </button>
+                {% endif %}
+            </div>
+
+            <div class="profile-stats">
+                <span><strong>{{ user.posts_count }}</strong> پست</span>
+                <a href="{{ url_for('users.followers', username=user.username) }}"><strong>{{ user.followers_count }}</strong> دنبال‌کننده</a>
+                <a href="{{ url_for('users.following', username=user.username) }}"><strong>{{ user.following_count }}</strong> دنبال‌شده</a>
+            </div>
+
+            <div class="profile-bio">
+                {% if user.full_name %}<strong class="bio-name">{{ user.full_name }}</strong>{% endif %}
+                {% if user.bio %}<p>{{ user.bio }}</p>{% endif %}
+                {% if not user.bio and not user.full_name %}<p class="muted">این کاربر هنوز بیوگرافی ندارد.</p>{% endif %}
+            </div>
+        </div>
+    </section>
+
+    <h3 class="section-title">پست‌ها</h3>
+
+    {% if posts %}
+    <div class="posts-grid">
+        {% for post in posts %}
+        <a href="{{ url_for('posts.post_detail', post_id=post.id) }}" class="grid-item">
+            <img src="{{ url_for('static', filename='uploads/' ~ post.image_file) }}" alt="">
+            <div class="grid-overlay">
+                <span>❤️ {{ post.likes_count }}</span>
+                <span>💬 {{ post.comments_count }}</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state card">
+        <div class="empty-icon">📷</div>
+        <h3>هیچ پستی هنوز</h3>
+        <p>{% if current_user == user %}اولین عکست را منتشر کن!{% else %}این کاربر هنوز پستی منتشر نکرده است.{% endif %}</p>
+        {% if current_user == user %}<a href="{{ url_for('posts.new_post') }}" class="btn btn-primary">پست جدید</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

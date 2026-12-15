@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block page_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <div class="auth-logo">فتوگرام</div>
+    <p class="auth-subtitle">ورود به حساب کاربری</p>
+
+    <form method="post" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="username" placeholder="نام کاربری یا ایمیل" required autofocus>
+        <input type="password" name="password" placeholder="رمز عبور" required>
+        <label class="remember-row">
+            <input type="checkbox" name="remember"> مرا به خاطر بسپار
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">ورود</button>
+    </form>
+
+    <div class="auth-switch">
+        حساب کاربری نداری؟ <a href="{{ url_for('auth.register') }}">ثبت‌نام کن</a>
+    </div>
+</div>
+{% endblock %}

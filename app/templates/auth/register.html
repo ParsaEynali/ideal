@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block page_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <div class="auth-logo">فتوگرام</div>
+    <p class="auth-subtitle">یک حساب بساز تا دنیای عکس‌هایت را به اشتراک بگذاری</p>
+
+    <form method="post" class="auth-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="username" placeholder="نام کاربری (انگلیسی)" required autofocus
+               pattern="[A-Za-z0-9_.]{3,30}" title="۳ تا ۳۰ کاراکتر: حروف انگلیسی، عدد، نقطه یا زیرخط">
+        <input type="email" name="email" placeholder="ایمیل" required>
+        <input type="password" name="password" placeholder="رمز عبور (حداقل ۶ کاراکتر)" required minlength="6">
+        <input type="password" name="confirm_password" placeholder="تکرار رمز عبور" required>
+        <button type="submit" class="btn btn-primary btn-block">ثبت‌نام</button>
+    </form>
+
+    <div class="auth-switch">
+        حساب داری؟ <a href="{{ url_for('auth.login') }}">وارد شو</a>
+    </div>
+</div>
+{% endblock %}

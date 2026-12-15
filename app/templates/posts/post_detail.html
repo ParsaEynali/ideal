@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}پست {{ post.author.username }} — فتوگرام{% endblock %}
+{% block page_class %}post-detail-page{% endblock %}
+
+{% block content %}
+<div class="detail-layout card">
+    <div class="detail-image-wrap">
+        <img class="detail-image" src="{{ url_for('static', filename='uploads/' ~ post.image_file) }}" alt="">
+    </div>
+
+    <div class="detail-side">
+        <header class="post-header">
+            <a href="{{ url_for('users.profile', username=post.author.username) }}" class="user-row">
+                <img class="avatar avatar-md story-ring" src="{{ url_for('static', filename='uploads/' ~ post.author.avatar_file) }}" alt="">
+                <div class="user-row-text">
+                    <strong>{{ post.author.username }}</strong>
+                    <span class="muted">{{ post.created_at | timeago }}</span>
+                </div>
+            </a>
+            {% if current_user.is_authenticated and post.author == current_user %}
+            <form action="{{ url_for('posts.delete_post', post_id=post.id) }}" method="post"
+                  class="inline-form confirm-delete" data-message="آیا از حذف این پست مطمئن هستید؟">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="post-more" title="حذف پست">🗑</button>
+            </form>
+            {% endif %}
+        </header>
+
+        <div class="detail-scroll">
+            {% if post.caption %}
+            <p class="post-caption">
+                <a href="{{ url_for('users.profile', username=post.author.username) }}" class="caption-user">{{ post.author.username }}</a>
+                {{ post.caption }}
+            </p>
+            {% endif %}
+
+            <div class="comments" id="comments">
+                {% for comment in comments %}
+                <div class="comment" id="comment-{{ comment.id }}">
+                    <img class="avatar avatar-sm" src="{{ url_for('static', filename='uploads/' ~ comment.author.avatar_file) }}" alt="">
+                    <div class="comment-body">
+                        <p>
+                            <a href="{{ url_for('users.profile', username=comment.author.username) }}" class="caption-user">{{ comment.author.username }}</a>
+                            {{ comment.content }}
+                        </p>
+                        <span class="muted comment-time">{{ comment.created_at | timeago }}</span>
+                    </div>
+                    {% if current_user.is_authenticated and (comment.author == current_user or post.author == current_user) %}
+                    <form action="{{ url_for('posts.delete_comment', comment_id=comment.id) }}" method="post"
+                          class="inline-form confirm-delete" data-message="کامنت حذف شود؟">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="comment-delete" title="حذف">✕</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p class="muted no-comments">هنوز کامنتی نیست؛ اولین نفر باشید!</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="detail-bottom">
+            <div class="post-actions">
+                <button class="like-btn {% if post.is_liked_by(current_user) %}liked{% endif %}"
+                        data-post-id="{{ post.id }}"
+                        {% if not current_user.is_authenticated %}data-guest="true"{% endif %}>
+                    <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.6C.3 8 2 4.5 5.4 4.1c2-.3 4 .7 5.1 2.4h1c1.1-1.7 3.1-2.7 5.1-2.4C20 4.5 21.7 8 20 11.4 17.5 16.1 12 21 12 21z"/></svg>
+                    <span class="likes-count">{{ post.likes_count }}</span>
+                </button>
+                <span class="muted">💬 {{ post.comments_count }} کامنت</span>
+            </div>
+
+            {% if current_user.is_authenticated %}
+            <form method="post" action="{{ url_for('posts.comment_post', post_id=post.id) }}" class="comment-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="content" placeholder="کامنت خود را بنویسید…" maxlength="300" required>
+                <button type="submit" class="btn-link">ارسال</button>
+            </form>
+            {% else %}
+            <p class="muted">برای لایک و کامنت <a href="{{ url_for('auth.login') }}">وارد شوید</a>.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

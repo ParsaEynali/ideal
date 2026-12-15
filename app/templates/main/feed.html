@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block page_class %}feed-page{% endblock %}
+
+{% block content %}
+<div class="feed-layout">
+    <div class="feed-main">
+        {% if posts %}
+            {% for post in posts %}
+                {% include 'partials/post_card.html' %}
+            {% endfor %}
+
+            {% if has_next %}
+            <div class="load-more">
+                <a class="btn btn-ghost" href="{{ url_for('main.index', page=page + 1) }}">پست‌های بیشتر</a>
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state card">
+                <div class="empty-icon">📷</div>
+                <h3>هنوز چیزی برای نمایش نیست</h3>
+                <p>شما هیچ‌کس را دنبال نمی‌کنید یا کسی که دنبال می‌کنید پستی منتشر نکرده است.</p>
+                <a href="{{ url_for('main.explore') }}" class="btn btn-primary">کاوش در پست‌ها</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <aside class="feed-sidebar">
+        <div class="sidebar-me">
+            <a href="{{ url_for('users.profile', username=current_user.username) }}" class="user-row">
+                <img class="avatar avatar-md story-ring" src="{{ url_for('static', filename='uploads/' ~ current_user.avatar_file) }}" alt="">
+                <div>
+                    <strong>{{ current_user.username }}</strong>
+                    <span class="muted">{{ current_user.full_name }}</span>
+                </div>
+            </a>
+        </div>
+
+        {% if suggestions %}
+        <div class="card sidebar-card">
+            <div class="sidebar-title">پیشنهاد برای شما</div>
+            {% for person in suggestions %}
+            <a href="{{ url_for('users.profile', username=person.username) }}" class="user-row">
+                <img class="avatar avatar-md" src="{{ url_for('static', filename='uploads/' ~ person.avatar_file) }}" alt="">
+                <div class="user-row-text">
+                    <strong>{{ person.username }}</strong>
+                    <span class="muted">{{ person.followers_count }} دنبال‌کننده</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="sidebar-footer muted">فتوگرام — ساخته‌شده با Flask</div>
+    </aside>
+</div>
+{% endblock %}

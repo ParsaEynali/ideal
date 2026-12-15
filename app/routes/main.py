@@ -1,0 +1,46 @@
+from flask import Blueprint, render_template, request
+from flask_login import current_user, login_required
+
+from app.models import Post, User
+
+main_bp = Blueprint('main', __name__)
+
+
+@main_bp.route('/')
+def index():
+    if not current_user.is_authenticated:
+        return render_template('main/landing.html')
+
+    followed_ids = [u.id for u in current_user.followed]
+    followed_ids.append(current_user.id)
+
+    page = request.args.get('page', 1, type=int)
+    posts = (Post.query.filter(Post.user_id.in_(followed_ids))
+             .order_by(Post.created_at.desc())
+             .paginate(page=page, per_page=10, error_out=False))
+
+    suggestions = (User.query.filter(User.id.notin_(followed_ids))
+                   .order_by(User.id.desc()).limit(5).all())
+
+    return render_template('main/feed.html', posts=posts.items, suggestions=suggestions,
+                           page=page, has_next=posts.has_next)
+
+
+@main_bp.route('/explore')
+@login_required
+def explore():
+    page = request.args.get('page', 1, type=int)
+    posts = (Post.query.order_by(Post.created_at.desc())
+             .paginate(page=page, per_page=12, error_out=False))
+    return render_template('main/explore.html', posts=posts.items,
+                           page=page, has_next=posts.has_next)
+
+
+@main_bp.route('/search')
+def search():
+    query = request.args.get('q', '').strip()
+    users = []
+    if query:
+        users = User.query.filter(User.username.ilike(f'%{query}%') |
+                                  User.full_name.ilike(f'%{query}%')).limit(20).all()
+    return render_template('main/search.html', query=query, users=users)

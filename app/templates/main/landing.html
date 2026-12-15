@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}فتوگرام — دنیای عکس‌هایت را به اشتراک بگذار{% endblock %}
+{% block page_class %}landing-page{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">دنیای عکس‌هایت را<br><span class="gradient-text">به اشتراک بگذار</span></h1>
+        <p class="hero-subtitle">
+            فتوگرام، شبکه اجتماعی عکس است؛ لحظه‌های زیبایت را منتشر کن، دنبال‌کننده جمع کن
+            و با دوستانت در ارتباط باش.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">شروع رایگان</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-lg">ورود</a>
+        </div>
+    </div>
+
+    <div class="hero-preview">
+        <div class="phone-mockup">
+            <div class="mockup-header">
+                <span class="mockup-avatar"></span>
+                <span class="mockup-username">yourname</span>
+            </div>
+            <div class="mockup-photo"></div>
+            <div class="mockup-actions">
+                <span>❤️</span><span>💬</span><span>📤</span>
+            </div>
+            <div class="mockup-line w-70"></div>
+            <div class="mockup-line w-45"></div>
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="feature-card">
+        <div class="feature-icon">📸</div>
+        <h3>انتشار عکس</h3>
+        <p>عکس‌هایت را با کپشن منتشر کن؛ ما آن‌ها را برایتان زیبا نمایش می‌دهیم.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">❤️</div>
+        <h3>لایک و کامنت</h3>
+        <p>لایک کن، نظر بده و ببین دیگران به لحظه‌هایت چه واکنشی دارند.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🧑‍🤝‍🧑</div>
+        <h3>فالو و فید اختصاصی</h3>
+        <p>دوستانت را دنبال کن و فید شخصی خودت را داشته باش.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <h3>جستجو و کاوش</h3>
+        <p>کاربران را پیدا کن و در صفحه کاوش، عکس‌های تازه را ببین.</p>
+    </div>
+</section>
+
+<footer class="landing-footer">
+    ساخته‌شده با Flask و SQLAlchemy 💙
+</footer>
+{% endblock %}

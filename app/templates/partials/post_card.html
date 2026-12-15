@@ -1,0 +1,44 @@
+<article class="post-card card" data-post-id="{{ post.id }}">
+    <header class="post-header">
+        <a href="{{ url_for('users.profile', username=post.author.username) }}" class="user-row">
+            <img class="avatar avatar-md story-ring" src="{{ url_for('static', filename='uploads/' ~ post.author.avatar_file) }}" alt="">
+            <div class="user-row-text">
+                <strong>{{ post.author.username }}</strong>
+                <span class="muted">{{ post.created_at | timeago }}</span>
+            </div>
+        </a>
+        {% if current_user.is_authenticated and post.author == current_user %}
+        <form action="{{ url_for('posts.delete_post', post_id=post.id) }}" method="post"
+              class="inline-form confirm-delete" data-message="آیا از حذف این پست مطمئن هستید؟">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="post-more" title="حذف پست">🗑</button>
+        </form>
+        {% endif %}
+    </header>
+
+    <a href="{{ url_for('posts.post_detail', post_id=post.id) }}" class="post-image-link">
+        <img class="post-image" src="{{ url_for('static', filename='uploads/' ~ post.image_file) }}" alt="{{ post.caption[:40] }}">
+    </a>
+
+    <div class="post-body">
+        <div class="post-actions">
+            <button class="like-btn {% if post.is_liked_by(current_user) %}liked{% endif %}"
+                    data-post-id="{{ post.id }}"
+                    {% if not current_user.is_authenticated %}data-guest="true"{% endif %}
+                    title="لایک">
+                <svg class="heart-icon" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.6C.3 8 2 4.5 5.4 4.1c2-.3 4 .7 5.1 2.4h1c1.1-1.7 3.1-2.7 5.1-2.4C20 4.5 21.7 8 20 11.4 17.5 16.1 12 21 12 21z"/></svg>
+                <span class="likes-count">{{ post.likes_count }}</span>
+            </button>
+            <a href="{{ url_for('posts.post_detail', post_id=post.id) }}#comments" class="comment-link" title="کامنت‌ها">💬
+                <span class="comments-count">{{ post.comments_count }}</span>
+            </a>
+        </div>
+
+        {% if post.caption %}
+        <p class="post-caption">
+            <a href="{{ url_for('users.profile', username=post.author.username) }}" class="caption-user">{{ post.author.username }}</a>
+            {{ post.caption }}
+        </p>
+        {% endif %}
+    </div>
+</article>

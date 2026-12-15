@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — {{ user.username }} — فتوگرام{% endblock %}
+{% block page_class %}user-list-page{% endblock %}
+
+{% block content %}
+<h2 class="page-title">{{ title }} {{ user.username }}</h2>
+
+{% if users %}
+<div class="user-list card">
+    {% for person in users %}
+    <a href="{{ url_for('users.profile', username=person.username) }}" class="user-row">
+        <img class="avatar avatar-lg" src="{{ url_for('static', filename='uploads/' ~ person.avatar_file) }}" alt="">
+        <div class="user-row-text">
+            <strong>{{ person.username }}</strong>
+            <span class="muted">{{ person.full_name }}</span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card">
+    <div class="empty-icon">👥</div>
+    <h3>لیست خالی است</h3>
+    <p>هنوز کسی در این لیست نیست.</p>
+</div>
+{% endif %}
+{% endblock %}
