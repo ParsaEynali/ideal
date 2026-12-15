@@ -1,7 +1,6 @@
+import base64
 import io
 import re
-
-from PIL import Image
 
 from app import create_app
 
@@ -59,13 +58,13 @@ first_state = r.get_json()['following']
 check('follow toggle works', first_state is True or first_state is False)
 client.post('/negar/follow', headers=ajax_headers)  # restore previous state
 
-# 7. upload post
-img = io.BytesIO()
-Image.new('RGB', (800, 600), (120, 60, 200)).save(img, 'JPEG')
-img.seek(0)
+# 7. upload post (a real 1x1 PNG, no Pillow needed)
+PNG_1PX = base64.b64decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')
+img = io.BytesIO(PNG_1PX)
 r = client.get('/new')
 token2 = csrf_of(r.get_data(as_text=True))
-r = client.post('/new', data={'image': (img, 'test.jpg'), 'caption': 'تست آپلود',
+r = client.post('/new', data={'image': (img, 'test.png'), 'caption': 'تست آپلود',
                               'csrf_token': token2},
                 content_type='multipart/form-data', follow_redirects=True)
 check('upload new post', r.status_code == 200 and 'تست آپلود' in r.get_data(as_text=True))

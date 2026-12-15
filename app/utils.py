@@ -2,9 +2,14 @@ import os
 import secrets
 import time
 
-from PIL import Image
 from flask import current_app
 from werkzeug.utils import secure_filename
+
+MAGIC_SIGNATURES = (
+    b'\xff\xd8\xff',
+    b'\x89PNG\r\n\x1a\n',
+    b'GIF8',
+)
 
 
 def allowed_file(filename):
@@ -12,21 +17,28 @@ def allowed_file(filename):
         filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
 
 
-def save_image(file_storage, max_size=1080):
+def _is_valid_image(stream):
+    head = stream.read(16)
+    stream.seek(0)
+    if head.startswith(MAGIC_SIGNATURES):
+        return True
+    if head[:4] == b'RIFF' and head[8:12] == b'WEBP':
+        return True
+    return False
+
+
+def save_image(file_storage):
     if not file_storage or not file_storage.filename or not allowed_file(file_storage.filename):
+        return None
+    if not _is_valid_image(file_storage.stream):
         return None
 
     filename = secure_filename(file_storage.filename)
     ext = filename.rsplit('.', 1)[1].lower()
     random_name = f'{secrets.token_hex(12)}_{int(time.time())}.{ext}'
-    path = os.path.join(current_app.config['UPLOAD_FOLDER'], random_name)
 
     try:
-        image = Image.open(file_storage.stream)
-        image = image.convert('RGB') if ext in ('jpg', 'jpeg', 'webp') else image
-        if image.width > max_size or image.height > max_size:
-            image.thumbnail((max_size, max_size))
-        image.save(path)
+        file_storage.save(os.path.join(current_app.config['UPLOAD_FOLDER'], random_name))
     except Exception:
         return None
 

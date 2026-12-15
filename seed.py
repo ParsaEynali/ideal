@@ -1,8 +1,7 @@
 """داده‌های نمونه: python seed.py
-چند کاربر نمونه با عکس‌های گرادیانی، فالو، لایک و کامنت می‌سازد."""
+چند کاربر نمونه با عکس‌های گرادیانی SVG، فالو، لایک و کامنت می‌سازد."""
 import random
 
-from PIL import Image
 from werkzeug.security import generate_password_hash
 
 from app import create_app, db
@@ -45,20 +44,22 @@ COMMENTS = [
 ]
 
 
-def make_gradient_image(path, palette, size=(900, 900)):
+def make_gradient_svg(path, palette, size=(900, 900)):
     c1, c2 = palette
-    small = Image.new('RGB', (90, 90))
-    for y in range(90):
-        ty = y / 89
-        for x in range(90):
-            tx = x / 89
-            r = int(c1[0] + (c2[0] - c1[0]) * ty - (c1[0] - c2[0]) * tx * 0.3)
-            g = int(c1[1] + (c2[1] - c1[1]) * ty - (c1[1] - c2[1]) * tx * 0.3)
-            b = int(c1[2] + (c2[2] - c1[2]) * ty - (c1[2] - c2[2]) * tx * 0.3)
-            small.putpixel((x, y), (max(0, min(255, r)),
-                                    max(0, min(255, g)),
-                                    max(0, min(255, b))))
-    small.resize(size, Image.BICUBIC).save(path, quality=88)
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{size[0]}" height="{size[1]}" viewBox="0 0 {size[0]} {size[1]}">
+  <defs>
+    <linearGradient id="g" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="rgb{c1}"/>
+      <stop offset="1" stop-color="rgb{c2}"/>
+    </linearGradient>
+  </defs>
+  <rect width="{size[0]}" height="{size[1]}" fill="url(#g)"/>
+  <circle cx="{size[0] * 0.5}" cy="{size[1] * 0.42}" r="{size[0] * 0.28}" fill="rgba(255,255,255,0.16)"/>
+  <circle cx="{size[0] * 0.5}" cy="{size[1] * 0.42}" r="{size[0] * 0.19}" fill="rgba(255,255,255,0.12)"/>
+</svg>
+'''
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(svg)
 
 
 def main():
@@ -88,8 +89,8 @@ def main():
         for i, user in enumerate(users):
             palette = random.choice(PALETTES)
             for j in range(n_posts):
-                filename = f'seed_{user.username}_{j}.jpg'
-                make_gradient_image(os.path.join(upload, filename), palette)
+                filename = f'seed_{user.username}_{j}.svg'
+                make_gradient_svg(os.path.join(upload, filename), palette)
                 post = Post(image_file=filename, caption=random.choice(CAPTIONS),
                             author=user)
                 db.session.add(post)
