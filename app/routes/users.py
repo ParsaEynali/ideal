@@ -30,7 +30,7 @@ def edit_profile():
         current_user.bio = bio
 
         if file and file.filename:
-            filename = save_image(file, max_size=400)
+            filename = save_image(file)
             if filename:
                 delete_image(current_user.avatar_file)
                 current_user.avatar_file = filename
