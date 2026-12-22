@@ -20,7 +20,7 @@ def conversations_for(user):
 
     conversations = []
     for other_id, thread in grouped.items():
-        other = User.query.get(other_id)
+        other = db.session.get(User, other_id)
         if other is None:
             continue
         last = thread[-1]
