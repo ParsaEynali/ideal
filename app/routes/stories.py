@@ -33,7 +33,7 @@ def new_story():
 @stories_bp.route('/stories/user/<int:user_id>')
 @login_required
 def viewer(user_id):
-    story_user = User.query.get_or_404(user_id)
+    story_user = db.get_or_404(User, user_id)
     stories = story_user.active_stories().all()
     if not stories:
         abort(404)
@@ -43,7 +43,7 @@ def viewer(user_id):
 @stories_bp.route('/story/<int:story_id>/view', methods=['POST'])
 @login_required
 def view_story(story_id):
-    story = Story.query.get_or_404(story_id)
+    story = db.get_or_404(Story, story_id)
     if story.is_expired:
         abort(404)
     if not story.is_viewed_by(current_user):
