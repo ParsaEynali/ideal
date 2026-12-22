@@ -34,7 +34,7 @@ def new_post():
 
 @posts_bp.route('/post/<int:post_id>')
 def post_detail(post_id):
-    post = Post.query.get_or_404(post_id)
+    post = db.get_or_404(Post, post_id)
     comments = post.comments.order_by(Comment.created_at.asc()).all()
     return render_template('posts/post_detail.html', post=post, comments=comments)
 
@@ -83,7 +83,7 @@ def comment_post(post_id):
 @posts_bp.route('/comment/<int:comment_id>/delete', methods=['POST'])
 @login_required
 def delete_comment(comment_id):
-    comment = Comment.query.get_or_404(comment_id)
+    comment = db.get_or_404(Comment, comment_id)
     if comment.user_id != current_user.id and comment.post.author != current_user:
         abort(403)
     post_id = comment.post_id
