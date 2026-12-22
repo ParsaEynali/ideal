@@ -1,4 +1,5 @@
 import re
+from urllib.parse import urlsplit
 
 from flask import (Blueprint, current_app, flash, redirect, render_template,
                    request, url_for)
@@ -72,8 +73,10 @@ def login():
         else:
             login_user(user, remember=request.form.get('remember'))
             next_page = request.args.get('next')
-            if next_page and not next_page.startswith('/'):
-                next_page = None
+            if next_page:
+                target = urlsplit(next_page)
+                if target.scheme or target.netloc or not next_page.startswith('/') or next_page.startswith('//'):
+                    next_page = None
             return redirect(next_page or url_for('main.index'))
 
     return render_template('auth/login.html')
