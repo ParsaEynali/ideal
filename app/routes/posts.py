@@ -16,7 +16,7 @@ def new_post():
         file = request.files.get('image')
         caption = request.form.get('caption', '').strip()
 
-        filename = save_image(file)
+        filename = save_image(file, allow_video=True)
         if filename is None:
             flash('Please choose a valid photo or video (PNG, JPG, GIF, WEBP, MP4, WEBM or MOV, up to 64 MB).', 'error')
             return render_template('posts/new_post.html')
