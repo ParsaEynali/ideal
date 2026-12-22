@@ -1,23 +1,20 @@
 {% extends 'base.html' %}
 {% block page_class %}auth-page{% endblock %}
-
 {% block content %}
 <div class="auth-card">
     <div class="auth-logo">Fotogram</div>
-    <p class="auth-subtitle">Create an account to share your world in photos</p>
-
+    <p class="auth-subtitle">{{ _('Create an account to share your world in photos') }}</p>
     <form method="post" class="auth-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="text" name="username" placeholder="Username" required autofocus
+        <input type="text" name="username" placeholder="{{ _('Username') }}" required autofocus
                pattern="[A-Za-z0-9_.]{3,30}" title="3 to 30 characters: letters, numbers, dots or underscores">
-        <input type="email" name="email" placeholder="Email" required>
-        <input type="password" name="password" placeholder="Password (at least 6 characters)" required minlength="6">
-        <input type="password" name="confirm_password" placeholder="Confirm password" required>
-        <button type="submit" class="btn btn-primary btn-block">Sign up</button>
+        <input type="email" name="email" placeholder="{{ _('Email') }}" required>
+        <input type="password" name="password" placeholder="{{ _('Password (at least 6 characters)') }}" required minlength="6">
+        <input type="password" name="confirm_password" placeholder="{{ _('Confirm password') }}" required>
+        <button type="submit" class="btn btn-primary btn-block">{{ _('Sign up') }}</button>
     </form>
-
     <div class="auth-switch">
-        Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>
+        {{ _('Already have an account?') }} <a href="{{ url_for('auth.login') }}">{{ _('Log in') }}</a>
     </div>
 </div>
 {% endblock %}
