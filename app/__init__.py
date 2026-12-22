@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask
+from flask import Flask, session
 from flask_login import LoginManager, current_user
 from flask_sqlalchemy import SQLAlchemy
 from flask_wtf import CSRFProtect
@@ -48,17 +48,26 @@ def create_app(config_class=Config):
     app.register_blueprint(messages_bp)
 
     from app.utils import linkify_hashtags, time_ago
+    from app.translations import LANGUAGES, translate
     app.jinja_env.filters['timeago'] = time_ago
     app.jinja_env.filters['hashtags'] = linkify_hashtags
+    app.jinja_env.globals['_'] = lambda message: translate(session.get('language', 'en'), message)
+
+    @app.context_processor
+    def inject_global_context():
+        language = session.get('language', 'en')
+        unread = 0
+        if current_user.is_authenticated:
+            from app.routes.messages import unread_count_for
+            unread = unread_count_for(current_user)
+        return {
+            'unread_messages_count': unread,
+            'current_language': language,
+            'available_languages': LANGUAGES,
+            'text_direction': 'rtl' if language == 'fa' else 'ltr',
+        }
 
     with app.app_context():
         db.create_all()
-
-    @app.context_processor
-    def inject_unread_messages():
-        if current_user.is_authenticated:
-            from app.routes.messages import unread_count_for
-            return {'unread_messages_count': unread_count_for(current_user)}
-        return {'unread_messages_count': 0}
 
     return app
