@@ -1082,3 +1082,107 @@ a:hover { text-decoration: underline; }
 }
 .grid-item { position: relative; }
 .post-image-link { position: relative; display: block; }
+
+
+/* ---------- Mobile-first app shell ---------- */
+/* The interface intentionally stays phone-sized on wide displays. */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+.page {
+    width: 100%;
+    max-width: 560px;
+    padding: 14px 12px calc(92px + env(safe-area-inset-bottom));
+}
+.navbar {
+    position: fixed;
+    inset: auto 0 0;
+    top: auto;
+    border-top: 1px solid var(--border);
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, .06);
+}
+.navbar-inner {
+    width: 100%;
+    max-width: 560px;
+    min-height: 58px;
+    margin: 0 auto;
+    padding: 8px 14px;
+    justify-content: center;
+}
+.navbar .brand, .navbar .search-form { display: none; }
+.nav-actions { width: 100%; justify-content: space-around; gap: 8px; margin: 0; }
+.nav-icon { min-width: 38px; min-height: 40px; display: grid; place-items: center; }
+.nav-icon svg { width: 23px; height: 23px; }
+.nav-avatar-link { padding: 4px; }
+.nav-avatar-link .avatar { width: 28px; height: 28px; }
+.feed-layout, .detail-layout { display: block; }
+.feed-sidebar, .hero-preview { display: none; }
+.feed-main { gap: 14px; }
+.hero { flex-direction: column; gap: 18px; padding: 24px 0 12px; text-align: center; }
+.hero-subtitle { margin-inline: auto; }
+.hero-actions { justify-content: center; }
+.features { grid-template-columns: 1fr; gap: 10px; }
+.feature-card { padding: 18px; }
+.auth-page { min-height: calc(100dvh - 74px); padding: 12px 0; }
+.auth-card { padding: 28px 20px; }
+.profile-header { flex-direction: column; align-items: center; gap: 14px; padding: 20px 14px; text-align: center; }
+.profile-info { width: 100%; }
+.profile-top-row { flex-wrap: wrap; justify-content: center; gap: 8px; }
+.profile-top-row h2 { width: 100%; }
+.profile-stats { justify-content: space-around; gap: 8px; flex-wrap: wrap; font-size: .83rem; }
+.posts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.detail-layout { overflow: visible; }
+.detail-side { max-height: none; }
+.detail-scroll { overflow: visible; }
+.narrow-card { width: 100%; max-width: 560px; margin: 0 auto; padding: 18px 14px; }
+.card { border-radius: 12px; }
+.btn { min-height: 40px; }
+.thread {
+    height: calc(100dvh - 104px - env(safe-area-inset-bottom));
+    min-height: 420px;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.thread-header { min-height: 66px; }
+.thread-messages { padding: 14px 10px; overscroll-behavior: contain; }
+.dm { max-width: 86%; }
+.thread-form {
+    position: sticky;
+    bottom: 0;
+    padding: 10px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    background: var(--card);
+}
+.thread-form input[type="text"] { min-width: 0; min-height: 42px; }
+.thread-form .btn { flex: 0 0 auto; padding-inline: 14px; }
+.messages-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.messages-heading .page-title { margin: 0; font-size: 1.25rem; }
+.messages-heading p { margin: 2px 0 0; }
+.new-chat-btn { white-space: nowrap; padding: 8px 12px; }
+.conversation { min-height: 72px; padding: 10px 4px; }
+.conversation .avatar { width: 48px; height: 48px; }
+.conversation-list { min-width: 0; }
+.convo-preview { max-width: 100%; }
+.new-message-search { display: flex; gap: 8px; margin: 14px 0; }
+.new-message-search input { min-width: 0; flex: 1; }
+.new-message-search .btn { flex: 0 0 auto; }
+.start-chat-icon { margin-inline-start: auto; font-size: 26px; color: var(--muted); }
+.compact-empty { padding: 30px 12px; }
+.back-link { color: var(--text); font-size: 24px; }
+.profile-message-btn { text-align: center; }
+.sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+@media (min-width: 561px) {
+    .page { padding-top: 20px; }
+}
+@media (max-width: 380px) {
+    .navbar-inner { padding-inline: 8px; }
+    .nav-actions { gap: 2px; }
+    .nav-icon { min-width: 34px; }
+    .new-chat-btn { font-size: .78rem; padding-inline: 9px; }
+    .messages-heading .page-title { font-size: 1.1rem; }
+    .profile-stats { font-size: .76rem; }
+}

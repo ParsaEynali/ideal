@@ -3,8 +3,16 @@
 {% block page_class %}messages-page{% endblock %}
 
 {% block content %}
-<div class="narrow-card card">
-    <h2 class="page-title">Messages</h2>
+<div class="narrow-card card inbox-card">
+    <header class="messages-heading">
+        <div>
+            <h2 class="page-title">Messages</h2>
+            <p class="muted">Your private conversations</p>
+        </div>
+        <a href="{{ url_for('messages.new_conversation') }}" class="btn btn-primary new-chat-btn">
+            <span aria-hidden="true">＋</span> New message
+        </a>
+    </header>
 
     {% if conversations %}
     <div class="conversation-list">
@@ -26,7 +34,8 @@
     <div class="empty-state">
         <div class="empty-icon">✉️</div>
         <h3>No messages yet</h3>
-        <p>Open someone's profile and say hi 👋</p>
+        <p>Start a conversation with someone on Fotogram.</p>
+        <a href="{{ url_for('messages.new_conversation') }}" class="btn btn-primary">Find people</a>
     </div>
     {% endif %}
 </div>
