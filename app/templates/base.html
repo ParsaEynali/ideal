@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="{{ current_language }}" dir="{{ text_direction }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,45 +7,51 @@
     <title>{% block title %}Fotogram{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}">
 </head>
-<body>
+<body class="locale-{{ current_language }}">
     {% if current_user.is_authenticated %}
     <nav class="navbar">
         <div class="navbar-inner">
             <a href="{{ url_for('main.index') }}" class="brand">Fotogram</a>
-
             <form class="search-form" action="{{ url_for('main.search') }}" method="get">
-                <input type="search" name="q" placeholder="Search users…" value="{{ request.args.get('q', '') }}" autocomplete="off">
+                <input type="search" name="q" placeholder="{{ _('Search users…') }}" value="{{ request.args.get('q', '') }}" autocomplete="off">
             </form>
-
             <div class="nav-actions">
-                <a href="{{ url_for('main.index') }}" class="nav-icon" title="Home">
-                    <svg viewBox="0 0 24 24"><path d="M12 3.1 2.5 10.2v9.7a1.1 1.1 0 0 0 1.1 1.1h5.6v-6.4a2.8 2.8 0 0 1 5.6 0V21h5.6a1.1 1.1 0 0 0 1.1-1.1v-9.7L12 3.1z"/></svg>
+                <a href="{{ url_for('main.index') }}" class="nav-icon" title="{{ _('Home') }}" aria-label="{{ _('Home') }}">⌂</a>
+                <a href="{{ url_for('main.explore') }}" class="nav-icon" title="{{ _('Explore') }}" aria-label="{{ _('Explore') }}">⌕</a>
+                <a href="{{ url_for('posts.new_post') }}" class="nav-icon" title="{{ _('New post') }}" aria-label="{{ _('New post') }}">＋</a>
+                <a href="{{ url_for('messages.inbox') }}" class="nav-icon nav-messages" title="{{ _('Messages') }}" aria-label="{{ _('Messages') }}">
+                    ✉ {% if unread_messages_count > 0 %}<span class="nav-badge">{{ unread_messages_count }}</span>{% endif %}
                 </a>
-                <a href="{{ url_for('main.explore') }}" class="nav-icon" title="Explore">
-                    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.2 5.8-2.4 5.9a1.5 1.5 0 0 1-.8.8l-5.9 2.4a.6.6 0 0 1-.8-.8l2.4-5.9a1.5 1.5 0 0 1 .8-.8l5.9-2.4a.6.6 0 0 1 .8.8z"/></svg>
-                </a>
-                <a href="{{ url_for('posts.new_post') }}" class="nav-icon" title="New post">
-                    <svg viewBox="0 0 24 24"><path d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 5v3H8v2h3v3h2v-3h3V10h-3V7h-2z"/></svg>
-                </a>
-                <a href="{{ url_for('messages.inbox') }}" class="nav-icon nav-messages" title="Messages">
-                    <svg viewBox="0 0 24 24"><path d="M21.6 2.4c.6-.3 1.2.3 1 1l-5.5 18a.8.8 0 0 1-1.5.1l-3.6-7-7-3.6a.8.8 0 0 1 .1-1.5l18-5.5-.7-.7.1 8.3z" transform="scale(.92) translate(1,1)"/></svg>
-                    {% if unread_messages_count > 0 %}<span class="nav-badge">{{ unread_messages_count }}</span>{% endif %}
-                </a>
-                <a href="{{ url_for('users.profile', username=current_user.username) }}" class="nav-avatar-link" title="My profile">
+                <a href="{{ url_for('users.profile', username=current_user.username) }}" class="nav-avatar-link" title="{{ _('My profile') }}">
                     <img class="avatar avatar-sm" src="{{ url_for('static', filename='uploads/' ~ current_user.avatar_file) }}" alt="{{ current_user.username }}">
                 </a>
-                <a href="{{ url_for('auth.logout') }}" class="nav-icon" title="Log out">
-                    <svg viewBox="0 0 24 24"><path d="M10 3h-5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5v-2H5V5h5V3zm4.6 3.6-1.4 1.4L16.2 11H8v2h8.2l-3 3 1.4 1.4L19.6 12l-5-5.4z" transform="scale(-1,1) translate(-24,0)"/></svg>
-                </a>
+                <form class="language-switch" action="{{ url_for('main.set_language') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <select name="language" aria-label="{{ _('Language') }}" onchange="this.form.submit()">
+                        {% for code, label in available_languages.items() %}
+                        <option value="{{ code }}" {% if code == current_language %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+                <a href="{{ url_for('auth.logout') }}" class="nav-icon" title="{{ _('Log out') }}" aria-label="{{ _('Log out') }}">⇥</a>
             </div>
         </div>
     </nav>
+    {% else %}
+    <form class="guest-language-switch" action="{{ url_for('main.set_language') }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="guestLanguage">{{ _('Language') }}</label>
+        <select id="guestLanguage" name="language" onchange="this.form.submit()">
+            {% for code, label in available_languages.items() %}
+            <option value="{{ code }}" {% if code == current_language %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </form>
     {% endif %}
-
     <main class="page {% block page_class %}{% endblock %}">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
@@ -56,10 +62,8 @@
                 </div>
             {% endif %}
         {% endwith %}
-
         {% block content %}{% endblock %}
     </main>
-
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>
