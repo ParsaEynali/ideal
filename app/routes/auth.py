@@ -1,4 +1,6 @@
 import re
+
+from sqlalchemy.exc import IntegrityError
 from urllib.parse import urlsplit
 
 from flask import (Blueprint, current_app, flash, redirect, render_template,
@@ -28,10 +30,10 @@ def register():
         errors = []
         if not (3 <= len(username) <= 30) or not USERNAME_RE.match(username):
             errors.append('Username must be 3-30 characters and contain only letters, numbers, dots or underscores.')
-        if not EMAIL_RE.match(email):
+        if len(email) > 120 or not EMAIL_RE.fullmatch(email):
             errors.append('Email address is not valid.')
-        if len(password) < 6:
-            errors.append('Password must be at least 6 characters.')
+        if not 6 <= len(password) <= 128:
+            errors.append('Password must be between 6 and 128 characters.')
         if password != confirm:
             errors.append('Password confirmation does not match.')
 
@@ -48,7 +50,12 @@ def register():
             user = User(username=username, email=email)
             user.set_password(password)
             db.session.add(user)
-            db.session.commit()
+            try:
+                db.session.commit()
+            except IntegrityError:
+                db.session.rollback()
+                flash('That username or email is already registered.', 'error')
+                return render_template('auth/register.html'), 409
             login_user(user)
             flash('Welcome! Your account has been created. 🎉', 'success')
             return redirect(url_for('users.profile', username=user.username))
@@ -75,7 +82,9 @@ def login():
             next_page = request.args.get('next')
             if next_page:
                 target = urlsplit(next_page)
-                if target.scheme or target.netloc or not next_page.startswith('/') or next_page.startswith('//'):
+                if (target.scheme or target.netloc or not target.path.startswith('/') or
+                        target.path.startswith('//') or next_page.startswith('//') or
+                        chr(92) in next_page or any(ord(char) < 32 for char in next_page)):
                     next_page = None
             return redirect(next_page or url_for('main.index'))
 
