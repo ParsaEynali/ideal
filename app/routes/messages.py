@@ -43,6 +43,20 @@ def inbox():
     return render_template('messages/inbox.html', conversations=conversations_for(current_user))
 
 
+@messages_bp.route('/messages/new')
+@login_required
+def new_conversation():
+    query = request.args.get('q', '').strip()[:60]
+    users_query = User.query.filter(User.id != current_user.id)
+    if query:
+        pattern = f'%{query}%'
+        users_query = users_query.filter(
+            User.username.ilike(pattern) | User.full_name.ilike(pattern)
+        )
+    users = users_query.order_by(User.username.asc()).limit(25).all()
+    return render_template('messages/new.html', users=users, query=query)
+
+
 @messages_bp.route('/messages/<username>')
 @login_required
 def thread(username):
