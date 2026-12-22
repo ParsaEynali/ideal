@@ -7,39 +7,41 @@ from flask import current_app
 from markupsafe import Markup, escape
 from werkzeug.utils import secure_filename
 
-MAGIC_SIGNATURES = (
-    b'\xff\xd8\xff',
-    b'\x89PNG\r\n\x1a\n',
-    b'GIF8',
-)
-
-WEBM_SIGNATURE = b'\x1a\x45\xdf\xa3'
+IMAGE_SIGNATURES = {
+    'jpg': (b'\xff\xd8\xff',),
+    'jpeg': (b'\xff\xd8\xff',),
+    'png': (b'\x89PNG\r\n\x1a\n',),
+    'gif': (b'GIF87a', b'GIF89a'),
+    'webp': (b'RIFF',),
+}
 VIDEO_EXTENSIONS = {'mp4', 'webm', 'mov'}
-
 HASHTAG_RE = re.compile(r'#(\w+)')
 
 
 def allowed_file(filename):
-    return '.' in filename and \
-        filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
+    return bool(filename and '.' in filename and
+                filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS'])
 
 
-def _is_valid_media(stream):
-    head = stream.read(16)
+def _valid_media_signature(stream, extension, allow_video):
+    head = stream.read(32)
     stream.seek(0)
-    if head.startswith(MAGIC_SIGNATURES):
-        return True
-    if head[:4] == b'RIFF' and head[8:12] == b'WEBP':
-        return True
-    if head[4:8] == b'ftyp':
-        return True
-    if head[:4] == WEBM_SIGNATURE:
-        return True
+
+    if extension in IMAGE_SIGNATURES:
+        if extension == 'webp':
+            return head[:4] == b'RIFF' and head[8:12] == b'WEBP'
+        return any(head.startswith(signature) for signature in IMAGE_SIGNATURES[extension])
+
+    if allow_video and extension in {'mp4', 'mov'}:
+        return len(head) >= 12 and head[4:8] == b'ftyp'
+    if allow_video and extension == 'webm':
+        return head.startswith(b'\x1a\x45\xdf\xa3')
     return False
 
 
 def is_video_file(filename):
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in VIDEO_EXTENSIONS
+    return bool(filename and '.' in filename and
+                filename.rsplit('.', 1)[1].lower() in VIDEO_EXTENSIONS)
 
 
 def extract_hashtags(text):
@@ -57,19 +59,43 @@ def linkify_hashtags(value):
     return Markup(HASHTAG_RE.sub(replace, str(escape(value))))
 
 
-def save_image(file_storage):
+def save_image(file_storage, *, allow_video=False, max_bytes=None):
     if not file_storage or not file_storage.filename or not allowed_file(file_storage.filename):
-        return None
-    if not _is_valid_media(file_storage.stream):
         return None
 
     filename = secure_filename(file_storage.filename)
-    ext = filename.rsplit('.', 1)[1].lower()
-    random_name = f'{secrets.token_hex(12)}_{int(time.time())}.{ext}'
+    if not filename or '.' not in filename:
+        return None
+    extension = filename.rsplit('.', 1)[1].lower()
+    if is_video_file(filename) and not allow_video:
+        return None
+
+    limit = max_bytes or current_app.config['MAX_CONTENT_LENGTH']
+    try:
+        file_storage.stream.seek(0, os.SEEK_END)
+        size = file_storage.stream.tell()
+        file_storage.stream.seek(0)
+    except (AttributeError, OSError):
+        return None
+    if size <= 0 or size > limit:
+        return None
+
+    if not _valid_media_signature(file_storage.stream, extension, allow_video):
+        return None
+
+    upload_folder = current_app.config['UPLOAD_FOLDER']
+    os.makedirs(upload_folder, exist_ok=True)
+    random_name = f'{secrets.token_hex(16)}_{int(time.time())}.{extension}'
+    destination = os.path.join(upload_folder, random_name)
 
     try:
-        file_storage.save(os.path.join(current_app.config['UPLOAD_FOLDER'], random_name))
-    except Exception:
+        file_storage.save(destination)
+    except OSError:
+        try:
+            if os.path.exists(destination):
+                os.remove(destination)
+        except OSError:
+            current_app.logger.exception('Could not clean up failed upload')
         return None
 
     return random_name
@@ -78,9 +104,16 @@ def save_image(file_storage):
 def delete_image(filename):
     if not filename or filename == 'default_avatar.svg':
         return
-    path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
-    if os.path.exists(path):
-        os.remove(path)
+    safe_name = os.path.basename(filename)
+    if safe_name != filename:
+        current_app.logger.warning('Rejected unsafe upload filename during deletion')
+        return
+    path = os.path.join(current_app.config['UPLOAD_FOLDER'], safe_name)
+    try:
+        if os.path.isfile(path):
+            os.remove(path)
+    except OSError:
+        current_app.logger.exception('Could not delete uploaded media: %s', safe_name)
 
 
 def time_ago(value):

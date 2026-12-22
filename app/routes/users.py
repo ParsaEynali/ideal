@@ -2,8 +2,6 @@ from flask import (Blueprint, abort, flash, jsonify, redirect, render_template,
                    request, url_for)
 from flask_login import current_user, login_required
 
-from sqlalchemy import or_
-
 from app import db
 from app.models import Bookmark, Post, User
 from app.utils import delete_image, save_image

@@ -122,7 +122,6 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => flash.remove(), 500);
         }, 4000);
     });
-});
 
     /* ---------- Story viewer ---------- */
     const viewer = document.getElementById('storyViewer');
@@ -290,3 +289,4 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }, 4000);
     }
+});

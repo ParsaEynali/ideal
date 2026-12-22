@@ -16,7 +16,7 @@ def new_post():
         file = request.files.get('image')
         caption = request.form.get('caption', '').strip()
 
-        filename = save_image(file)
+        filename = save_image(file, allow_video=True)
         if filename is None:
             flash('Please choose a valid photo or video (PNG, JPG, GIF, WEBP, MP4, WEBM or MOV, up to 64 MB).', 'error')
             return render_template('posts/new_post.html')
@@ -34,7 +34,7 @@ def new_post():
 
 @posts_bp.route('/post/<int:post_id>')
 def post_detail(post_id):
-    post = Post.query.get_or_404(post_id)
+    post = db.get_or_404(Post, post_id)
     comments = post.comments.order_by(Comment.created_at.asc()).all()
     return render_template('posts/post_detail.html', post=post, comments=comments)
 
@@ -83,7 +83,7 @@ def comment_post(post_id):
 @posts_bp.route('/comment/<int:comment_id>/delete', methods=['POST'])
 @login_required
 def delete_comment(comment_id):
-    comment = Comment.query.get_or_404(comment_id)
+    comment = db.get_or_404(Comment, comment_id)
     if comment.user_id != current_user.id and comment.post.author != current_user:
         abort(403)
     post_id = comment.post_id
