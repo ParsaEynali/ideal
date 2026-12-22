@@ -8,8 +8,6 @@ from app.utils import time_ago
 
 messages_bp = Blueprint('messages', __name__)
 
-MESSAGE_FETCH_HEADERS = {'X-Requested-With': 'fetch'}
-
 
 def conversations_for(user):
     messages = (Message.query
@@ -96,7 +94,9 @@ def send(username):
 @login_required
 def poll(username):
     other = User.query.filter_by(username=username.lower()).first_or_404()
-    after_id = request.args.get('after', 0, type=int)
+    if other == current_user:
+        abort(400)
+    after_id = max(request.args.get('after', 0, type=int) or 0, 0)
 
     new_messages = (Message.query
                     .filter(((Message.sender_id == current_user.id) & (Message.recipient_id == other.id)) |
