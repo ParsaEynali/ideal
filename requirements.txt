@@ -1,4 +1,1 @@
-Flask>=3.0
-Flask-SQLAlchemy>=3.1
-Flask-Login>=0.6.3
-Flask-WTF>=1.2
+Flask>=3.0\nFlask-SQLAlchemy>=3.1\nFlask-Login>=0.6.3\nFlask-WTF>=1.2\n
