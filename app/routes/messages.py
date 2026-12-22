@@ -103,6 +103,7 @@ def poll(username):
                             ((Message.sender_id == other.id) & (Message.recipient_id == current_user.id)),
                             Message.id > after_id)
                     .order_by(Message.created_at.asc())
+                    .limit(100)
                     .all())
 
     changed = False
