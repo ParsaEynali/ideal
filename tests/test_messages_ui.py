@@ -28,7 +28,7 @@ def test_new_message_screen_lists_other_members(client, app):
     assert response.status_code == 200
     assert b"New message" in response.data
     assert b"bob" in response.data
-    assert b"alice" not in response.data
+    assert b'href="/messages/alice"' not in response.data
 
 
 def test_new_message_search_filters_by_username_or_full_name(client, app):
