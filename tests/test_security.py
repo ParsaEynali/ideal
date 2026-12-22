@@ -186,7 +186,8 @@ def test_expired_story_is_not_viewable(client, app):
         db.session.add(story)
         db.session.commit()
         story_id = story.id
-    assert client.get(f"/stories/user/{user.id}").status_code == 404
+        user_id = user.id
+    assert client.get(f"/stories/user/{user_id}").status_code == 404
     assert client.post(f"/story/{story_id}/view").status_code == 404
 
 
