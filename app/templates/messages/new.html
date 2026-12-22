@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}New message — Fotogram{% endblock %}
+{% block page_class %}messages-page new-message-page{% endblock %}
+
+{% block content %}
+<section class="narrow-card card new-message-card">
+    <header class="messages-heading">
+        <div>
+            <h2 class="page-title">New message</h2>
+            <p class="muted">Find someone and start a private chat</p>
+        </div>
+        <a href="{{ url_for('messages.inbox') }}" class="story-close back-link" aria-label="Back to messages">←</a>
+    </header>
+
+    <form class="search-big-form new-message-search" method="get" action="{{ url_for('messages.new_conversation') }}">
+        <label class="sr-only" for="messageUserSearch">Search people</label>
+        <input id="messageUserSearch" type="search" name="q" value="{{ query }}"
+               placeholder="Search by username or name…" maxlength="60" autocomplete="off">
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+
+    <div class="conversation-list people-results">
+        {% for person in users %}
+        <a href="{{ url_for('messages.thread', username=person.username) }}" class="user-row conversation">
+            <img class="avatar avatar-lg" src="{{ url_for('static', filename='uploads/' ~ person.avatar_file) }}" alt="">
+            <div class="user-row-text">
+                <strong>{{ person.username }}</strong>
+                <span class="muted">{{ person.full_name or 'Fotogram member' }}</span>
+            </div>
+            <span class="start-chat-icon" aria-hidden="true">›</span>
+        </a>
+        {% else %}
+        <div class="empty-state compact-empty">
+            <div class="empty-icon">🔎</div>
+            <h3>{% if query %}No people found{% else %}No other members yet{% endif %}</h3>
+            <p>{% if query %}Try another username or full name.{% else %}When more people join, they’ll appear here.{% endif %}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
