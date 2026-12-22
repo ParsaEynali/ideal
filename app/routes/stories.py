@@ -16,7 +16,7 @@ def new_story():
         file = request.files.get('image')
         caption = request.form.get('caption', '').strip()[:200]
 
-        filename = save_image(file)
+        filename = save_image(file, max_bytes=8 * 1024 * 1024)
         if filename is None:
             flash('Please choose a valid image (PNG, JPG, GIF or WEBP, up to 8 MB).', 'error')
             return render_template('stories/new_story.html')
