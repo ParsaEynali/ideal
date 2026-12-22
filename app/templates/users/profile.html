@@ -7,8 +7,7 @@
 <div class="profile-layout">
     <section class="profile-header card">
         {% if active_story %}
-        <a href="{{ url_for('stories.viewer', user_id=user.id) }}" class="story-ring profile-story-ring"
-           title="View story">
+        <a href="{{ url_for('stories.viewer', user_id=user.id) }}" class="story-ring profile-story-ring" title="View story">
             <img class="avatar avatar-xl" src="{{ url_for('static', filename='uploads/' ~ user.avatar_file) }}" alt="">
         </a>
         {% else %}
@@ -27,6 +26,7 @@
                         {% if current_user.is_following(user) %}data-following="true"{% endif %}>
                     {{ 'Following ✓' if current_user.is_following(user) else 'Follow' }}
                 </button>
+                <a href="{{ url_for('messages.thread', username=user.username) }}" class="btn btn-ghost btn-sm profile-message-btn">Message</a>
                 {% endif %}
             </div>
 
@@ -45,12 +45,9 @@
     </section>
 
     <h3 class="section-title">Posts</h3>
-
     {% if posts %}
     <div class="posts-grid">
-        {% for post in posts %}
-        {{ grid_item(post) }}
-        {% endfor %}
+        {% for post in posts %}{{ grid_item(post) }}{% endfor %}
     </div>
     {% else %}
     <div class="empty-state card">
