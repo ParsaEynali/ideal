@@ -1,5 +1,34 @@
-from app import db
+from app import create_app, db
 from app.models import User
+
+import pytest
+
+
+@pytest.fixture()
+def app(tmp_path):
+    class TestConfig:
+        SECRET_KEY = "test-only-secret"
+        SQLALCHEMY_DATABASE_URI = "sqlite://"
+        SQLALCHEMY_TRACK_MODIFICATIONS = False
+        UPLOAD_FOLDER = str(tmp_path / "uploads")
+        MAX_CONTENT_LENGTH = 64 * 1024 * 1024
+        ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp", "mp4", "webm", "mov"}
+        TESTING = True
+        WTF_CSRF_ENABLED = False
+
+    application = create_app(TestConfig)
+    with application.app_context():
+        db.drop_all()
+        db.create_all()
+    yield application
+    with application.app_context():
+        db.session.remove()
+        db.drop_all()
+
+
+@pytest.fixture()
+def client(app):
+    return app.test_client()
 
 
 def make_user(app, username, full_name=""):
