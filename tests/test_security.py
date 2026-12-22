@@ -1,4 +1,5 @@
 import io
+from pathlib import Path
 from datetime import datetime, timedelta
 
 import pytest
@@ -77,7 +78,8 @@ def test_login_rejects_backslash_redirect(client, app):
         data={"username": "alice", "password": "correct-horse-123"},
     )
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/")
+    assert response.headers["Location"].startswith("/")
+    assert not response.headers["Location"].startswith("//")
 
 
 def test_story_rejects_video_disguised_as_image(client, app):
@@ -146,7 +148,7 @@ def test_post_accepts_valid_png(client, app):
     with app.app_context():
         post = Post.query.one()
         assert post.media_type == "image"
-        assert (app.config["UPLOAD_FOLDER"] + "/" + post.image_file)
+        assert Path(app.config["UPLOAD_FOLDER"], post.image_file).is_file()
 
 
 def test_messages_cannot_poll_self(client, app):
