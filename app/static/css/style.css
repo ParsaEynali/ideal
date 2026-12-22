@@ -1186,3 +1186,26 @@ body { overflow-x: hidden; }
     .messages-heading .page-title { font-size: 1.1rem; }
     .profile-stats { font-size: .76rem; }
 }
+
+/* Internationalization and right-to-left support */
+.locale-fa, .locale-fa body, html[dir="rtl"] body {
+    font-family: "Vazirmatn", Inter, sans-serif;
+}
+html[dir="rtl"] { direction: rtl; }
+html[dir="rtl"] .nav-actions { direction: rtl; }
+html[dir="rtl"] .thread-header,
+html[dir="rtl"] .messages-heading,
+html[dir="rtl"] .user-row { direction: rtl; }
+.language-switch select, .guest-language-switch select {
+    min-height: 34px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--card); color: var(--text); padding: 5px 8px;
+    font: inherit; max-width: 105px;
+}
+.guest-language-switch {
+    width: min(100% - 24px, 560px); margin: 12px auto 0;
+    display: flex; justify-content: flex-end; align-items: center; gap: 8px;
+    color: var(--muted); font-size: .85rem;
+}
+html[dir="rtl"] input, html[dir="rtl"] textarea { text-align: right; }
+html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="password"],
+html[dir="rtl"] input[type="url"] { direction: ltr; text-align: left; }
